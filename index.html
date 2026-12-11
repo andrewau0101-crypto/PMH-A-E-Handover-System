@@ -1,0 +1,3004 @@
+<script>
+  window.__firebase_config = {
+    apiKey: "AIzaSyA3f8Jl25HrSC5yo2SKLBlXTawUDqAdbH0",
+    authDomain: "pmh-aed-handover-system.firebaseapp.com",
+    projectId: "pmh-aed-handover-system",
+    storageBucket: "pmh-aed-handover-system.firebasestorage.app",
+    messagingSenderId: "523859918469",
+    appId: "1:523859918469:web:8058a024df8996cc8bf3ec"
+  };
+  window.__app_id = "A&E-shared-room-1";
+</script>
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PMH A&E Handover System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        input, select, textarea, button {
+            font-size: 16px;
+            touch-action: manipulation;
+        }
+        .bed-card {
+            transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+        }
+        .bed-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px -6px rgba(15, 23, 42, 0.18);
+        }
+        .bed-card:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+    <!-- 封面：系統卡片 -->
+    <section id="cover-page" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 text-white flex items-center justify-center p-6 overflow-y-auto">
+        <div class="max-w-6xl w-full my-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+                <!-- 獨立卡片 1：EMW bed stat -->
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-3xl p-7 sm:p-8 shadow-2xl text-center flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-bed-pulse text-3xl text-white"></i>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-blue-500/20 text-blue-200 border border-blue-400/30">
+                                EMW
+                            </span>
+                            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">EMW bed stat</h1>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button" onclick="enterBedSystem()" class="w-full px-6 py-4 rounded-2xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white font-black text-base shadow-xl transition inline-flex items-center justify-center gap-2.5 cursor-pointer">
+                            <span>進入EMW bed stat</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 獨立卡片 2：AEEM/Obs bed stat -->
+                <div class="bg-white/10 backdrop-blur-md border border-cyan-300/25 rounded-3xl p-7 sm:p-8 shadow-2xl text-center flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-cyan-600 flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-bed-pulse text-3xl text-white"></i>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-cyan-500/20 text-cyan-200 border border-cyan-400/30">
+                                AEEM/Obs
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">AEEM/Obs bed stat</h2>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button" onclick="enterCopyBedSystem()" class="w-full px-6 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 active:scale-[0.99] text-white font-black text-base border border-cyan-400/30 shadow-xl transition inline-flex items-center justify-center gap-2.5 cursor-pointer">
+                            <span>進入AEEM/Obs bed stat</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 獨立卡片 3：病人綜合數據 -->
+                <div class="bg-white/10 backdrop-blur-md border border-indigo-300/25 rounded-3xl p-7 sm:p-8 shadow-2xl text-center flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+                        <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg">
+                            <i class="fa-solid fa-table-list text-3xl text-white"></i>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wider bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+                                PATIENT STATISTIC
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">病人綜合數據</h2>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button" onclick="openNewCoverPage()" class="w-full px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-black text-base border border-indigo-400/30 shadow-xl transition inline-flex items-center justify-center gap-2.5 cursor-pointer">
+                            <span>進入病人綜合數據</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 獨立全螢幕版面：病人綜合數據 -->
+    <section id="new-custom-page" class="hidden min-h-screen w-full bg-slate-100 text-slate-800 flex-col">
+        <header class="bg-slate-900 text-white px-4 py-3.5 shadow flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="showCoverPage()" title="封面" aria-label="封面" class="bg-slate-800 hover:bg-slate-700 text-slate-200 p-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+                <div class="bg-indigo-600 p-2 rounded-xl">
+                    <i class="fa-solid fa-table-list text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-wide leading-tight">病人綜合數據</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="sync-status-badge-custom" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span>連線中...</span>
+                </span>
+                <button type="button" onclick="openAllDataChartModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-black text-xs sm:text-sm shadow-md transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>生成所有數據圖表</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 星期與時段選擇列 -->
+        <div class="bg-white border-b border-slate-200 px-4 py-3">
+            <div class="max-w-5xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5" id="comp-weekday-bar">
+                    <button type="button" data-comp-day="1" onclick="selectCompWeekday(1)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期一</button>
+                    <button type="button" data-comp-day="2" onclick="selectCompWeekday(2)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期二</button>
+                    <button type="button" data-comp-day="3" onclick="selectCompWeekday(3)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期三</button>
+                    <button type="button" data-comp-day="4" onclick="selectCompWeekday(4)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期四</button>
+                    <button type="button" data-comp-day="5" onclick="selectCompWeekday(5)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期五</button>
+                    <button type="button" data-comp-day="6" onclick="selectCompWeekday(6)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期六</button>
+                    <button type="button" data-comp-day="0" onclick="selectCompWeekday(0)" class="comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期日</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 md:w-72">
+                    <button type="button" data-comp-slot="06:00" onclick="selectCompTimeslot('06:00')" class="comp-slot-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-black border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-center">06:00</button>
+                    <button type="button" data-comp-slot="14:00" onclick="selectCompTimeslot('14:00')" class="comp-slot-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-black border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-center">14:00</button>
+                    <button type="button" data-comp-slot="21:00" onclick="selectCompTimeslot('21:00')" class="comp-slot-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-black border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-center">21:00</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 綜合數據項目主區 -->
+        <main class="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 divide-y divide-slate-200 overflow-hidden">
+
+                <!-- 第一項：pending consultation（Cat 3 / Cat 4 分開 + 第一個登記時間與等候時長） -->
+                <div class="p-4 sm:p-5 bg-indigo-50/40 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">pending consultation（Cat 3／Cat 4）</h2>
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-black shadow-xs">
+                            合計：<span id="display-pending-consult">-- 人</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="comp-pending-cat3" class="text-xs font-extrabold text-slate-800">
+                                    Cat 3 人數
+                                </label>
+                                <span id="display-pending-cat3" class="text-sm font-black text-indigo-700">-- 人</span>
+                            </div>
+                            <input id="comp-pending-cat3" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入 Cat 3 人數" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                                <label for="comp-cat3-first-reg-time" class="block text-xs font-bold text-slate-700">
+                                    Cat 3 第一個登記時間
+                                </label>
+                                <input id="comp-cat3-first-reg-time" type="text" placeholder="例如：1900" oninput="updateComprehensiveDisplay()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="flex items-center justify-between text-xs pt-0.5">
+                                    <span class="text-slate-500 font-semibold">現時已等：</span>
+                                    <span id="display-cat3-wait-duration" class="font-black text-amber-700">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="comp-pending-cat4" class="text-xs font-extrabold text-slate-800">
+                                    Cat 4 人數
+                                </label>
+                                <span id="display-pending-cat4" class="text-sm font-black text-indigo-700">-- 人</span>
+                            </div>
+                            <input id="comp-pending-cat4" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入 Cat 4 人數" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+                            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+                                <label for="comp-cat4-first-reg-time" class="block text-xs font-bold text-slate-700">
+                                    Cat 4 第一個登記時間
+                                </label>
+                                <input id="comp-cat4-first-reg-time" type="text" placeholder="例如：1900" oninput="updateComprehensiveDisplay()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <div class="flex items-center justify-between text-xs pt-0.5">
+                                    <span class="text-slate-500 font-semibold">現時已等：</span>
+                                    <span id="display-cat4-wait-duration" class="font-black text-amber-700">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第二項 -->
+                <div class="p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="comp-fever-clinic" class="text-base font-extrabold text-slate-900">
+                                fever clinic 人數
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input id="comp-fever-clinic" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-32 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span id="display-fever-clinic" class="min-w-[76px] text-right text-base font-black text-indigo-700">-- 人</span>
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-2">
+                        <div id="comp-fever-clinic-notes-list" class="space-y-2"></div>
+                        <button type="button" data-skip-pin="true" onclick="addCompFreeTextField('comp-fever-clinic-notes')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition cursor-pointer">
+                            <span class="text-sm font-black leading-none">+</span>
+                            <span>Remark</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 第三項 -->
+                <div class="p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="comp-transfer-other" class="text-base font-extrabold text-slate-900">
+                                等待轉往其他醫院人數
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input id="comp-transfer-other" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-32 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span id="display-transfer-other" class="min-w-[76px] text-right text-base font-black text-indigo-700">-- 人</span>
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-2">
+                        <div id="comp-transfer-other-notes-list" class="space-y-2"></div>
+                        <button type="button" data-skip-pin="true" onclick="addCompFreeTextField('comp-transfer-other-notes')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition cursor-pointer">
+                            <span class="text-sm font-black leading-none">+</span>
+                            <span>Remark</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 第四項：入院人數（分三個細項） -->
+                <div class="p-4 sm:p-5 bg-indigo-50/40 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">入院人數</h2>
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-black shadow-xs">
+                            合計：<span id="display-admission-total">-- 人</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+                            <label for="comp-adm-hn" class="block text-xs font-extrabold text-slate-700">
+                                1. HN folder no.
+                            </label>
+                            <input id="comp-adm-hn" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <div id="display-adm-hn" class="text-sm font-black text-indigo-700 text-right">-- 人</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+                            <label for="comp-adm-setback" class="block text-xs font-extrabold text-slate-700">
+                                2. pending set blood no.
+                            </label>
+                            <input id="comp-adm-setback" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <div id="display-adm-setback" class="text-sm font-black text-indigo-700 text-right">-- 人</div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200 space-y-2">
+                            <label for="comp-adm-porter" class="block text-xs font-extrabold text-slate-700">
+                                3. pending porters no.
+                            </label>
+                            <input id="comp-adm-porter" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <div id="display-adm-porter" class="text-sm font-black text-indigo-700 text-right">-- 人</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第五項 -->
+                <div class="p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="comp-psy-emw" class="text-base font-extrabold text-slate-900">
+                                psy case pending EMW 人數
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input id="comp-psy-emw" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-32 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span id="display-psy-emw" class="min-w-[76px] text-right text-base font-black text-indigo-700">-- 人</span>
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-2">
+                        <div id="comp-psy-emw-notes-list" class="space-y-2"></div>
+                        <button type="button" data-skip-pin="true" onclick="addCompFreeTextField('comp-psy-emw-notes')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition cursor-pointer">
+                            <span class="text-sm font-black leading-none">+</span>
+                            <span>Remark</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 第六項 -->
+                <div class="p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <label for="comp-staff-sl" class="text-base font-extrabold text-slate-900">
+                                staff SL 人數
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input id="comp-staff-sl" type="number" min="0" oninput="updateComprehensiveDisplay()" placeholder="輸入人數" class="w-32 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <span id="display-staff-sl" class="min-w-[76px] text-right text-base font-black text-indigo-700">-- 人</span>
+                        </div>
+                    </div>
+                    <div class="pt-1 space-y-2">
+                        <div id="comp-staff-sl-entries-list" class="space-y-2.5"></div>
+                        <button type="button" data-skip-pin="true" onclick="addCompStaffSlEntry()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition cursor-pointer">
+                            <span class="text-sm font-black leading-none">+</span>
+                            <span>staff SL 詳情</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 第八項：EMW bed stat 數據 -->
+                <div class="p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">EMW bed stat</h2>
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-sm font-black shadow-xs">
+                            已用床位：<span id="display-item8-emw-used">0 張</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-700">空床</span>
+                            <span id="display-item8-emw-available" class="text-base font-black text-emerald-700">0 張</span>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-700">已報床</span>
+                            <span id="display-item8-emw-reported" class="text-base font-black text-amber-700">0 張</span>
+                        </div>
+                        <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-700">已入住</span>
+                            <span id="display-item8-emw-occupied" class="text-base font-black text-rose-700">0 張</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第九項：AEEM/Obs bed stat 數據 -->
+                <div class="p-4 sm:p-5 bg-indigo-50/40 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base font-extrabold text-slate-900">AEEM / OBS bed stat</h2>
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-cyan-600 text-white text-sm font-black shadow-xs">
+                            已用床位：<span id="display-item9-aeemobs-used">0 張</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                        <!-- 項目 09 · AEEM 獨立區塊 -->
+                        <div class="bg-white rounded-2xl p-4 border border-indigo-200 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-black text-indigo-800">AEEM</span>
+                                    <span class="text-xs font-extrabold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">Total 16 張</span>
+                                </div>
+                                <span id="display-item9-aeem-used" class="text-xs font-black text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">已用 0 / 16 張</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                                    <div class="text-[11px] font-bold text-slate-500">空床</div>
+                                    <div id="display-item9-aeem-available" class="text-sm font-black text-emerald-700 mt-0.5">0 張</div>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                                    <div class="text-[11px] font-bold text-slate-500">已報床</div>
+                                    <div id="display-item9-aeem-reported" class="text-sm font-black text-amber-700 mt-0.5">0 張</div>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                                    <div class="text-[11px] font-bold text-slate-500">已入住</div>
+                                    <div id="display-item9-aeem-occupied" class="text-sm font-black text-rose-700 mt-0.5">0 張</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 項目 09 · OBS 獨立區塊 -->
+                        <div class="bg-white rounded-2xl p-4 border border-cyan-200 space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-sm font-black text-cyan-800">OBS</span>
+                                <span id="display-item9-obs-used" class="text-xs font-black text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-lg">已用 0 張</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                                    <div class="text-[11px] font-bold text-slate-500">空床</div>
+                                    <div id="display-item9-obs-available" class="text-sm font-black text-emerald-700 mt-0.5">0 張</div>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                                    <div class="text-[11px] font-bold text-slate-500">已報床</div>
+                                    <div id="display-item9-obs-reported" class="text-sm font-black text-amber-700 mt-0.5">0 張</div>
+                                </div>
+                                <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200 text-center">
+                                    <div class="text-[11px] font-bold text-slate-500">已入住</div>
+                                    <div id="display-item9-obs-occupied" class="text-sm font-black text-rose-700 mt-0.5">0 張</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- 獨立病人報床系統版面 -->
+    <div id="bed-system-view" class="hidden flex-1 flex-col">
+        <!-- 頂部標題與快速報床按鈕 -->
+        <header class="bg-slate-900 text-white px-4 py-3.5 shadow flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="showCoverPage()" title="返回封面頁" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+                <div class="bg-blue-600 p-2 rounded-lg">
+                    <i class="fa-solid fa-bed-pulse text-lg"></i>
+                </div>
+                <h1 class="font-bold text-lg tracking-wide">EMW bed stat</h1>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="sync-status-badge-main" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span>連線中...</span>
+                </span>
+                <button type="button" onclick="openReportModal('M')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-mars"></i>
+                    <span>+ 報男床</span>
+                </button>
+                <button type="button" onclick="openReportModal('F')" class="bg-pink-600 hover:bg-pink-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-venus"></i>
+                    <span>+ 報女床</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 星期一至星期日選擇列 -->
+        <div class="bg-white border-b border-slate-200 px-4 py-2.5">
+            <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-end gap-2 text-xs font-bold">
+                <div class="flex flex-wrap items-center gap-1.5" id="weekday-bar">
+                    <span class="text-slate-500 mr-1">星期：</span>
+                    <button type="button" data-day="1" onclick="selectWeekday(1)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期一</button>
+                    <button type="button" data-day="2" onclick="selectWeekday(2)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期二</button>
+                    <button type="button" data-day="3" onclick="selectWeekday(3)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期三</button>
+                    <button type="button" data-day="4" onclick="selectWeekday(4)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期四</button>
+                    <button type="button" data-day="5" onclick="selectWeekday(5)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期五</button>
+                    <button type="button" data-day="6" onclick="selectWeekday(6)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期六</button>
+                    <button type="button" data-day="0" onclick="selectWeekday(0)" class="weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期日</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主畫面：女人病床在上邊、男人病床在下邊 -->
+        <main class="flex-1 max-w-6xl w-full mx-auto p-4 flex flex-col gap-6">
+            <section class="bg-white rounded-2xl shadow-sm border border-pink-200 overflow-hidden flex flex-col">
+                <div class="bg-pink-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-venus text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">女人病床（1 - 16）</h2>
+                            <p class="text-xs text-pink-100 mt-0.5" id="female-summary">總共 16 張（1-16）· 已報床 0 · 已入住 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white text-pink-700 px-4 py-1.5 rounded-xl shadow text-center shrink-0">
+                        <div class="text-[11px] font-bold text-pink-500">剩餘可報空床</div>
+                        <div class="text-2xl font-black leading-tight" id="female-avail-count">16</div>
+                    </div>
+                </div>
+
+                <div id="female-beds-list" class="p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 flex-1 content-start"></div>
+            </section>
+
+            <!-- 男人病床區塊（17 至 32，共 16 張） -->
+            <section class="bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden flex flex-col">
+                <div class="bg-blue-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-mars text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">男人病床（17 - 32）</h2>
+                            <p class="text-xs text-blue-100 mt-0.5" id="male-summary">總共 16 張（17-32）· 已報床 0 · 已入住 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white text-blue-700 px-4 py-1.5 rounded-xl shadow text-center shrink-0">
+                        <div class="text-[11px] font-bold text-blue-500">剩餘可報空床</div>
+                        <div class="text-2xl font-black leading-tight" id="male-avail-count">16</div>
+                    </div>
+                </div>
+
+                <div id="male-beds-list" class="p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 flex-1 content-start"></div>
+            </section>
+
+            <!-- Buffer 床位(細房)區塊（共 2 張） -->
+            <section class="bg-white rounded-2xl shadow-sm border border-teal-200 overflow-hidden flex flex-col">
+                <div class="bg-teal-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-door-closed text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">Buffer 床位(細房)</h2>
+                            <p class="text-xs text-teal-100 mt-0.5" id="buffer-summary">總共 2 張 · 已報床 0 · 已入住 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white text-teal-700 px-4 py-1.5 rounded-xl shadow text-center shrink-0">
+                        <div class="text-[11px] font-bold text-teal-500">剩餘可報空床</div>
+                        <div class="text-2xl font-black leading-tight" id="buffer-avail-count">2</div>
+                    </div>
+                </div>
+
+                <div id="buffer-beds-list" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 flex-1 content-start"></div>
+            </section>
+
+            <!-- EMW 額外報床 Waiting List -->
+            <section class="bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden flex flex-col">
+                <div class="bg-amber-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clock text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">額外報床 Waiting List</h2>
+                            <p class="text-xs text-amber-100 mt-0.5" id="main-waiting-summary">目前等候報床人數：0 人</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openWaitingModal('main')" class="bg-white text-amber-800 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black shadow flex items-center gap-1.5 transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>+ 加入 Waiting List</span>
+                    </button>
+                </div>
+
+                <div id="main-waiting-list" class="p-4 space-y-2.5"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 複製版病人報床系統版面（AEEM/Obs bed stat） -->
+    <div id="copy-bed-system-view" class="hidden flex-1 flex-col">
+        <header class="bg-slate-900 text-white px-4 py-3.5 shadow flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="showCoverPage()" title="返回封面頁" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-house"></i>
+                </button>
+                <div class="bg-cyan-600 p-2 rounded-lg">
+                    <i class="fa-solid fa-bed-pulse text-lg"></i>
+                </div>
+                <h1 class="font-bold text-lg tracking-wide">AEEM/Obs bed stat</h1>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span id="sync-status-badge-copy" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span>連線中...</span>
+                </span>
+                <button type="button" onclick="openReportModal('M', 'copy')" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-mars"></i>
+                    <span>+ 報男床</span>
+                </button>
+                <button type="button" onclick="openReportModal('F', 'copy')" class="bg-pink-600 hover:bg-pink-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-venus"></i>
+                    <span>+ 報女床</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="bg-white border-b border-slate-200 px-4 py-2.5">
+            <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-end gap-2 text-xs font-bold">
+                <div class="flex flex-wrap items-center gap-1.5" id="copy-weekday-bar">
+                    <span class="text-slate-500 mr-1">星期：</span>
+                    <button type="button" data-copy-day="1" onclick="selectCopyWeekday(1)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期一</button>
+                    <button type="button" data-copy-day="2" onclick="selectCopyWeekday(2)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期二</button>
+                    <button type="button" data-copy-day="3" onclick="selectCopyWeekday(3)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期三</button>
+                    <button type="button" data-copy-day="4" onclick="selectCopyWeekday(4)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期四</button>
+                    <button type="button" data-copy-day="5" onclick="selectCopyWeekday(5)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期五</button>
+                    <button type="button" data-copy-day="6" onclick="selectCopyWeekday(6)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期六</button>
+                    <button type="button" data-copy-day="0" onclick="selectCopyWeekday(0)" class="copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer">星期日</button>
+                </div>
+            </div>
+        </div>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto p-4 flex flex-col gap-6">
+            <section class="bg-white rounded-2xl shadow-sm border border-pink-200 overflow-hidden flex flex-col">
+                <div class="bg-pink-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-venus text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">女人病床（1 - 9、22）</h2>
+                            <p class="text-xs text-pink-100 mt-0.5" id="copy-female-summary">總共 10 張（1-9、22）· 已報床 0 · 已入住 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white text-pink-700 px-4 py-1.5 rounded-xl shadow text-center shrink-0">
+                        <div class="text-[11px] font-bold text-pink-500">剩餘可報空床</div>
+                        <div class="text-2xl font-black leading-tight" id="copy-female-avail-count">10</div>
+                    </div>
+                </div>
+
+                <div id="copy-female-beds-list" class="p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 flex-1 content-start"></div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm border border-blue-200 overflow-hidden flex flex-col">
+                <div class="bg-blue-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-mars text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">男人病床（10 - 18）</h2>
+                            <p class="text-xs text-blue-100 mt-0.5" id="copy-male-summary">總共 9 張（10-18）· 已報床 0 · 已入住 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white text-blue-700 px-4 py-1.5 rounded-xl shadow text-center shrink-0">
+                        <div class="text-[11px] font-bold text-blue-500">剩餘可報空床</div>
+                        <div class="text-2xl font-black leading-tight" id="copy-male-avail-count">9</div>
+                    </div>
+                </div>
+
+                <div id="copy-male-beds-list" class="p-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 flex-1 content-start"></div>
+            </section>
+
+            <!-- AEEM/Obs Buffer 床位（19 - 20） -->
+            <section class="bg-white rounded-2xl shadow-sm border border-teal-200 overflow-hidden flex flex-col">
+                <div class="bg-teal-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-door-closed text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">Buffer 床位（19 - 20）</h2>
+                            <p class="text-xs text-teal-100 mt-0.5" id="copy-buffer-summary">總共 2 張（19-20）· 已報床 0 · 已入住 0</p>
+                        </div>
+                    </div>
+                    <div class="bg-white text-teal-700 px-4 py-1.5 rounded-xl shadow text-center shrink-0">
+                        <div class="text-[11px] font-bold text-teal-500">剩餘可報空床</div>
+                        <div class="text-2xl font-black leading-tight" id="copy-buffer-avail-count">2</div>
+                    </div>
+                </div>
+
+                <div id="copy-buffer-beds-list" class="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 flex-1 content-start"></div>
+            </section>
+
+            <!-- AEEM/Obs 額外報床 Waiting List -->
+            <section class="bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden flex flex-col">
+                <div class="bg-amber-600 text-white px-5 py-4 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clock text-3xl"></i>
+                        <div>
+                            <h2 class="text-xl font-extrabold">額外報床 Waiting List</h2>
+                            <p class="text-xs text-amber-100 mt-0.5" id="copy-waiting-summary">目前等候報床人數：0 人</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openWaitingModal('copy')" class="bg-white text-amber-800 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black shadow flex items-center gap-1.5 transition cursor-pointer shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>+ 加入 Waiting List</span>
+                    </button>
+                </div>
+
+                <div id="copy-waiting-list" class="p-4 space-y-2.5"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 報床病人資料輸入視窗 -->
+    <div id="report-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xs overflow-hidden">
+            <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                <h3 id="report-modal-title" class="font-bold text-xs tracking-wide">登記報床病人資料</h3>
+                <button type="button" onclick="closeReportModal()" class="text-slate-300 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+            </div>
+            <form onsubmit="submitReportForm(event)" class="p-3.5 space-y-2.5">
+                <div id="report-gender-section">
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">病患性別</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="report-gender" value="M" class="peer sr-only" checked>
+                            <div class="peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 border border-slate-300 rounded-lg py-1.5 text-center text-xs font-bold text-slate-700 transition">
+                                男
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="report-gender" value="F" class="peer sr-only">
+                            <div class="peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 border border-slate-300 rounded-lg py-1.5 text-center text-xs font-bold text-slate-700 transition">
+                                女
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="report-age" class="block text-[11px] font-bold text-slate-700 mb-1">年齡（選填）</label>
+                    <input id="report-age" type="number" min="0" max="130" placeholder="例如：72" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label for="report-diagnosis" class="block text-[11px] font-bold text-slate-700 mb-1">診斷 / 備註（選填）</label>
+                    <input id="report-diagnosis" type="text" placeholder="輸入診斷或備註" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div class="pt-1 flex items-center justify-end gap-1.5">
+                    <button type="button" onclick="closeReportModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow transition cursor-pointer">
+                        確認報床
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增額外報床 Waiting List 視窗 -->
+    <div id="waiting-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xs overflow-hidden">
+            <div class="bg-amber-600 text-white px-4 py-2.5 flex items-center justify-between">
+                <h3 id="waiting-modal-title" class="font-bold text-xs tracking-wide">加入額外報床 Waiting List</h3>
+                <button type="button" onclick="closeWaitingModal()" class="text-amber-100 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
+            </div>
+            <form onsubmit="submitWaitingForm(event)" class="p-3.5 space-y-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">病患性別</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="waiting-gender" value="M" class="peer sr-only" checked>
+                            <div class="peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 border border-slate-300 rounded-lg py-1.5 text-center text-xs font-bold text-slate-700 transition">
+                                男
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="waiting-gender" value="F" class="peer sr-only">
+                            <div class="peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 border border-slate-300 rounded-lg py-1.5 text-center text-xs font-bold text-slate-700 transition">
+                                女
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="waiting-age" class="block text-[11px] font-bold text-slate-700 mb-1">年齡（選填）</label>
+                    <input id="waiting-age" type="number" min="0" max="130" placeholder="例如：72" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div>
+                    <label for="waiting-diagnosis" class="block text-[11px] font-bold text-slate-700 mb-1">診斷 / 備註（選填）</label>
+                    <input id="waiting-diagnosis" type="text" placeholder="輸入診斷或備註" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="pt-1 flex items-center justify-end gap-1.5">
+                    <button type="button" onclick="closeWaitingModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 shadow transition cursor-pointer">
+                        確認加入
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Buffer 床位(細房) 獨立男／女選擇 Pop-up -->
+    <div id="buffer-gender-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="bg-teal-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="buffer-gender-modal-title" class="font-bold text-sm tracking-wide">細房轉為已入住 · 請選擇性別</h3>
+                <button type="button" onclick="closeBufferGenderModal()" class="text-teal-100 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs font-semibold text-slate-600">請選擇此細房已入住病患的性別：</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="confirmBufferGender('M')" class="py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-black text-base shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-mars"></i>
+                        <span>男</span>
+                    </button>
+                    <button type="button" onclick="confirmBufferGender('F')" class="py-3.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white font-black text-base shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-venus"></i>
+                        <span>女</span>
+                    </button>
+                </div>
+                <div class="pt-1 flex items-center justify-between gap-2">
+                    <button type="button" onclick="clearBufferFromGenderModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 transition cursor-pointer">
+                        改為空床
+                    </button>
+                    <button type="button" onclick="closeBufferGenderModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 複製版（AEEM/Obs）已報床轉已入住 · 單位選擇 Pop-up -->
+    <div id="copy-unit-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="bg-cyan-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="copy-unit-modal-title" class="font-bold text-sm tracking-wide">AEEM/Obs 轉為已入住 · 請選擇單位</h3>
+                <button type="button" onclick="closeCopyUnitModal()" class="text-cyan-100 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="copy-unit-modal-desc" class="text-xs font-semibold text-slate-600">請選擇此病床已入住的所屬單位（AEEM 或 OBS）：</p>
+                <div id="copy-unit-buffer-gender-box" class="hidden space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700">Buffer 床位性別</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="copy-unit-buffer-gender" value="M" class="peer sr-only" checked>
+                            <div class="peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 border border-slate-300 rounded-xl py-2 text-center text-xs font-bold text-slate-700 transition">
+                                男
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="copy-unit-buffer-gender" value="F" class="peer sr-only">
+                            <div class="peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 border border-slate-300 rounded-xl py-2 text-center text-xs font-bold text-slate-700 transition">
+                                女
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="confirmCopyUnitSelection('AEEM')" class="py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-base shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>AEEM</span>
+                    </button>
+                    <button type="button" onclick="confirmCopyUnitSelection('OBS')" class="py-3.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-black text-base shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <span>OBS</span>
+                    </button>
+                </div>
+                <div class="pt-1 flex items-center justify-between gap-2">
+                    <button type="button" onclick="clearCopyUnitFromModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-100 hover:bg-amber-200 transition cursor-pointer">
+                        改為空床
+                    </button>
+                    <button type="button" onclick="closeCopyUnitModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 已入住床位設定彈出視窗 -->
+    <div id="occupied-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-rose-700 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <h3 id="occupied-modal-title" class="font-bold text-sm tracking-wide">已入住床位設定</h3>
+                <button type="button" onclick="closeOccupiedModal()" class="text-rose-100 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <!-- 選項：預計今天出院 -->
+                <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
+                    <input id="occupied-discharge-today" type="checkbox" class="w-5 h-5 accent-sky-600 rounded cursor-pointer">
+                    <div>
+                        <div class="text-sm font-extrabold text-slate-800">選項：預計今天出院</div>
+                    </div>
+                </label>
+
+                <!-- 選項：登記報床 -->
+                <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-3">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input id="occupied-register-report" type="checkbox" onchange="toggleOccupiedRegisterSection()" class="w-5 h-5 accent-amber-600 rounded cursor-pointer">
+                        <div>
+                            <div class="text-sm font-extrabold text-amber-900">選項：登記報床</div>
+                            <div class="text-[11px] text-amber-700">填寫或更新報床資料，亦可切換為已報床狀態</div>
+                        </div>
+                    </label>
+
+                    <div id="occupied-register-fields" class="hidden pt-2 border-t border-amber-200/80 space-y-2.5">
+                        <div>
+                            <label for="occupied-report-age" class="block text-xs font-bold text-slate-700 mb-1">年齡（選填）</label>
+                            <input id="occupied-report-age" type="number" min="0" max="130" placeholder="例如：72" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label for="occupied-report-diagnosis" class="block text-xs font-bold text-slate-700 mb-1">診斷 / 備註（選填）</label>
+                            <input id="occupied-report-diagnosis" type="text" placeholder="輸入診斷或備註" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <button type="button" onclick="convertOccupiedToReported()" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold shadow transition cursor-pointer">
+                            儲存資料並轉回「已報床」
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Buffer 床位（細房）：切換男 / 女 -->
+                <div id="occupied-buffer-gender-box" class="hidden space-y-1.5">
+                    <label class="block text-xs font-bold text-slate-700">細房病患性別</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="occupied-buffer-gender" value="M" class="peer sr-only">
+                            <div class="peer-checked:bg-blue-600 peer-checked:text-white peer-checked:border-blue-600 border border-slate-300 rounded-xl py-2 text-center text-xs font-bold text-slate-700 transition">
+                                男
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="occupied-buffer-gender" value="F" class="peer sr-only">
+                            <div class="peer-checked:bg-pink-600 peer-checked:text-white peer-checked:border-pink-600 border border-slate-300 rounded-xl py-2 text-center text-xs font-bold text-slate-700 transition">
+                                女
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="pt-1 flex flex-col gap-2">
+                    <button type="button" onclick="saveOccupiedSettings()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 shadow transition cursor-pointer">
+                        儲存設定
+                    </button>
+                    <button id="occupied-toggle-unit-btn" type="button" onclick="toggleOccupiedCopyUnit()" class="hidden w-full py-2.5 rounded-xl text-xs font-bold text-indigo-800 bg-indigo-100 hover:bg-indigo-200 transition cursor-pointer">
+                        單位切換（AEEM／OBS）
+                    </button>
+                    <button type="button" onclick="clearOccupiedBed()" class="w-full py-2.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 transition cursor-pointer">
+                        病人已出院（清空為空床）
+                    </button>
+                    <button type="button" onclick="closeOccupiedModal()" class="w-full py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">
+                        取消
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 綜合數據全數據圖表彈出視窗 -->
+    <div id="all-data-chart-modal" class="fixed inset-0 bg-slate-900/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-indigo-900 text-white px-5 py-4 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-chart-column text-xl text-indigo-300"></i>
+                    <div>
+                        <h3 class="font-extrabold text-base sm:text-lg tracking-wide">所有病人綜合數據圖表</h3>
+                        <p id="all-data-chart-subtitle" class="text-xs text-indigo-200">全部數據總覽</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAllDataChartModal()" class="text-indigo-200 hover:text-white text-2xl leading-none px-2 cursor-pointer">&times;</button>
+            </div>
+            <div id="all-data-chart-body" class="p-4 sm:p-6 overflow-y-auto space-y-5 bg-slate-50 flex-1"></div>
+        </div>
+    </div>
+
+    <script>
+        (function preventMobileZoom() {
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function (event) {
+                const now = Date.now();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+
+            document.addEventListener('gesturestart', function (event) {
+                event.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('gesturechange', function (event) {
+                event.preventDefault();
+            }, { passive: false });
+
+            document.addEventListener('gestureend', function (event) {
+                event.preventDefault();
+            }, { passive: false });
+        })();
+
+        // 防止點擊任何按鈕或卡片時頁面自動捲動或改變焦點位置
+        document.addEventListener('pointerdown', (event) => {
+            const btn = event.target.closest('button');
+            if (!btn || btn.dataset.skipPin === 'true') return;
+            const lockedX = window.scrollX;
+            const lockedY = window.scrollY;
+            requestAnimationFrame(() => window.scrollTo(lockedX, lockedY));
+            setTimeout(() => window.scrollTo(lockedX, lockedY), 0);
+        }, true);
+
+        const STORAGE_KEY = 'pmh_ae_handover_bed_stat_v1';
+        const COPY_STORAGE_KEY = 'pmh_ae_handover_bed_stat_copy_v1';
+        const COMP_STORAGE_KEY = 'pmh_ae_handover_comprehensive_v1';
+        const VIEW_KEY = 'pmh_ae_handover_active_view_v1';
+        const SYNC_CHANNEL_NAME = 'pmh_ae_handover_realtime_channel_v1';
+
+        const FEMALE_BED_START = 1;
+        const FEMALE_BED_END = 16;
+        const FEMALE_BED_COUNT = FEMALE_BED_END - FEMALE_BED_START + 1;
+        const MALE_BED_START = 17;
+        const MALE_BED_END = 32;
+        const MALE_BED_COUNT = MALE_BED_END - MALE_BED_START + 1;
+        const BUFFER_BED_COUNT = 2;
+
+        // AEEM/Obs bed stat 床位編號設定：女人 1-9 及 22；男人 10-18；Buffer 19-20
+        const COPY_FEMALE_BED_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 22];
+        const COPY_MALE_BED_NUMBERS = [10, 11, 12, 13, 14, 15, 16, 17, 18];
+        const COPY_BUFFER_BED_NUMBERS = [19, 20];
+        const COPY_FEMALE_BED_COUNT = COPY_FEMALE_BED_NUMBERS.length;
+        const COPY_MALE_BED_COUNT = COPY_MALE_BED_NUMBERS.length;
+        const COPY_BUFFER_BED_COUNT = COPY_BUFFER_BED_NUMBERS.length;
+
+        const WEEKDAY_NAMES = {
+            0: '星期日',
+            1: '星期一',
+            2: '星期二',
+            3: '星期三',
+            4: '星期四',
+            5: '星期五',
+            6: '星期六'
+        };
+
+        let selectedDay = new Date().getDay();
+        let copySelectedDay = new Date().getDay();
+        let compSelectedDay = new Date().getDay();
+        let compSelectedSlot = '06:00';
+        const COMP_TIMESLOTS = ['06:00', '14:00', '21:00'];
+
+        let state = loadState();
+        let copyState = loadCopyState();
+        let compState = loadCompState();
+        let pendingReportBedId = null;
+        let pendingReportSystem = 'main';
+        let pendingWaitingSystem = 'main';
+        let pendingOccupiedBedId = null;
+        let pendingOccupiedSystem = 'main';
+        let pendingBufferGenderBedId = null;
+        let pendingBufferGenderSystem = 'main';
+        let pendingCopyUnitBedId = null;
+
+        let cloudSyncReady = false;
+        let cloudSaveTimer = null;
+        let isApplyingRemoteUpdate = false;
+        let localBroadcastChannel = null;
+
+        function getCurrentTimeLabel() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function setSyncBadgeStatus(mode, text) {
+            const badgeIds = ['sync-status-badge-main', 'sync-status-badge-copy', 'sync-status-badge-custom'];
+            badgeIds.forEach(id => {
+                const badge = document.getElementById(id);
+                if (!badge) return;
+                if (mode === 'cloud') {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold';
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>${text}</span>`;
+                } else if (mode === 'local') {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs font-bold';
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>${text}</span>`;
+                } else {
+                    badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs font-bold';
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>${text}</span>`;
+                }
+            });
+        }
+
+        function broadcastLocalSync() {
+            if (isApplyingRemoteUpdate) return;
+            try {
+                if (localBroadcastChannel) {
+                    localBroadcastChannel.postMessage({
+                        type: 'SYNC_ALL',
+                        updatedAt: Date.now()
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function reloadAllFromLocalStorage() {
+            isApplyingRemoteUpdate = true;
+            try {
+                state = loadState();
+                copyState = loadCopyState();
+                compState = loadCompState();
+                renderAll();
+                renderCopyAll();
+                loadComprehensiveSlotData();
+                if (!document.getElementById('all-data-chart-modal').classList.contains('hidden')) {
+                    renderAllDataChart();
+                }
+            } finally {
+                isApplyingRemoteUpdate = false;
+            }
+        }
+
+        if (typeof BroadcastChannel !== 'undefined') {
+            localBroadcastChannel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+            localBroadcastChannel.onmessage = () => {
+                reloadAllFromLocalStorage();
+            };
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === STORAGE_KEY || event.key === COPY_STORAGE_KEY || event.key === COMP_STORAGE_KEY) {
+                reloadAllFromLocalStorage();
+            }
+        });
+
+        function scheduleCloudSync() {
+            if (isApplyingRemoteUpdate) return;
+            broadcastLocalSync();
+            if (!cloudSyncReady || typeof window.__pushCloudState !== 'function') return;
+            if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(() => {
+                window.__pushCloudState();
+            }, 250);
+        }
+
+        function createDefaultDayData() {
+            const beds = [];
+            for (let i = FEMALE_BED_START; i <= FEMALE_BED_END; i++) {
+                beds.push({
+                    id: `F-${i}`,
+                    gender: 'F',
+                    number: i,
+                    status: 'available',
+                    age: '',
+                    diagnosis: '',
+                    registeredAt: '',
+                    dischargeToday: false
+                });
+            }
+            for (let i = MALE_BED_START; i <= MALE_BED_END; i++) {
+                beds.push({
+                    id: `M-${i}`,
+                    gender: 'M',
+                    number: i,
+                    status: 'available',
+                    age: '',
+                    diagnosis: '',
+                    registeredAt: '',
+                    dischargeToday: false
+                });
+            }
+            for (let i = 1; i <= BUFFER_BED_COUNT; i++) {
+                beds.push({
+                    id: `B-${i}`,
+                    gender: 'B',
+                    occupantGender: '',
+                    number: i,
+                    status: 'available',
+                    age: '',
+                    diagnosis: '',
+                    registeredAt: '',
+                    dischargeToday: false
+                });
+            }
+            return { beds, waitingList: [] };
+        }
+
+        function normalizeDayData(parsed) {
+            const defaultDay = createDefaultDayData();
+            if (!parsed || !Array.isArray(parsed.beds)) return defaultDay;
+            const byId = new Map(parsed.beds.map(b => [b.id, b]));
+            const normalizedBeds = defaultDay.beds.map(def => {
+                const found = byId.get(def.id);
+                if (!found) return def;
+                return {
+                    ...def,
+                    status: found.status || 'available',
+                    occupantGender: found.occupantGender || '',
+                    age: found.age || '',
+                    diagnosis: found.diagnosis || '',
+                    registeredAt: found.registeredAt || '',
+                    dischargeToday: Boolean(found.dischargeToday)
+                };
+            });
+            const normalizedWaiting = Array.isArray(parsed.waitingList)
+                ? parsed.waitingList.map(item => ({
+                    id: item.id || ('W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                    gender: item.gender === 'F' ? 'F' : 'M',
+                    age: item.age || '',
+                    diagnosis: item.diagnosis || '',
+                    registeredAt: item.registeredAt || ''
+                }))
+                : [];
+            return { beds: normalizedBeds, waitingList: normalizedWaiting };
+        }
+
+        function createDefaultState() {
+            const days = {};
+            for (let d = 0; d <= 6; d++) {
+                days[d] = createDefaultDayData();
+            }
+            return { days };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return createDefaultState();
+                const parsed = JSON.parse(raw);
+
+                if (parsed && Array.isArray(parsed.beds)) {
+                    const fresh = createDefaultState();
+                    fresh.days[selectedDay] = normalizeDayData(parsed);
+                    return fresh;
+                }
+
+                if (parsed && parsed.days) {
+                    const normalized = createDefaultState();
+                    for (let d = 0; d <= 6; d++) {
+                        normalized.days[d] = normalizeDayData(parsed.days[d]);
+                    }
+                    return normalized;
+                }
+                return createDefaultState();
+            } catch (e) {
+                return createDefaultState();
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            scheduleCloudSync();
+        }
+
+        function createDefaultCopyDayData() {
+            const beds = [];
+            for (const num of COPY_FEMALE_BED_NUMBERS) {
+                beds.push({
+                    id: `F-${num}`,
+                    gender: 'F',
+                    number: num,
+                    status: 'available',
+                    unit: '',
+                    age: '',
+                    diagnosis: '',
+                    registeredAt: '',
+                    dischargeToday: false
+                });
+            }
+            for (const num of COPY_MALE_BED_NUMBERS) {
+                beds.push({
+                    id: `M-${num}`,
+                    gender: 'M',
+                    number: num,
+                    status: 'available',
+                    unit: '',
+                    age: '',
+                    diagnosis: '',
+                    registeredAt: '',
+                    dischargeToday: false
+                });
+            }
+            for (const num of COPY_BUFFER_BED_NUMBERS) {
+                beds.push({
+                    id: `B-${num}`,
+                    gender: 'B',
+                    occupantGender: '',
+                    number: num,
+                    status: 'available',
+                    unit: '',
+                    age: '',
+                    diagnosis: '',
+                    registeredAt: '',
+                    dischargeToday: false
+                });
+            }
+            return { beds, waitingList: [] };
+        }
+
+        function normalizeCopyDayData(parsed) {
+            const defaultDay = createDefaultCopyDayData();
+            if (!parsed || !Array.isArray(parsed.beds)) return defaultDay;
+            const byId = new Map(parsed.beds.map(b => [b.id, b]));
+            const normalizedBeds = defaultDay.beds.map(def => {
+                const found = byId.get(def.id);
+                if (!found) return def;
+                return {
+                    ...def,
+                    status: found.status || 'available',
+                    occupantGender: found.occupantGender || '',
+                    unit: found.unit || '',
+                    age: found.age || '',
+                    diagnosis: found.diagnosis || '',
+                    registeredAt: found.registeredAt || '',
+                    dischargeToday: Boolean(found.dischargeToday)
+                };
+            });
+            const normalizedWaiting = Array.isArray(parsed.waitingList)
+                ? parsed.waitingList.map(item => ({
+                    id: item.id || ('W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                    gender: item.gender === 'F' ? 'F' : 'M',
+                    age: item.age || '',
+                    diagnosis: item.diagnosis || '',
+                    registeredAt: item.registeredAt || ''
+                }))
+                : [];
+            return { beds: normalizedBeds, waitingList: normalizedWaiting };
+        }
+
+        function createDefaultCopyState() {
+            const days = {};
+            for (let d = 0; d <= 6; d++) {
+                days[d] = createDefaultCopyDayData();
+            }
+            return { days };
+        }
+
+        function loadCopyState() {
+            try {
+                const raw = localStorage.getItem(COPY_STORAGE_KEY);
+                if (!raw) return createDefaultCopyState();
+                const parsed = JSON.parse(raw);
+
+                if (parsed && parsed.days) {
+                    const normalized = createDefaultCopyState();
+                    for (let d = 0; d <= 6; d++) {
+                        normalized.days[d] = normalizeCopyDayData(parsed.days[d]);
+                    }
+                    return normalized;
+                }
+                return createDefaultCopyState();
+            } catch (e) {
+                return createDefaultCopyState();
+            }
+        }
+
+        function saveCopyState() {
+            localStorage.setItem(COPY_STORAGE_KEY, JSON.stringify(copyState));
+            scheduleCloudSync();
+        }
+
+        function getActiveDayData() {
+            if (!state.days[selectedDay]) {
+                state.days[selectedDay] = createDefaultDayData();
+            }
+            if (!Array.isArray(state.days[selectedDay].waitingList)) {
+                state.days[selectedDay].waitingList = [];
+            }
+            return state.days[selectedDay];
+        }
+
+        function getCopyActiveDayData() {
+            if (!copyState.days[copySelectedDay]) {
+                copyState.days[copySelectedDay] = createDefaultCopyDayData();
+            }
+            if (!Array.isArray(copyState.days[copySelectedDay].waitingList)) {
+                copyState.days[copySelectedDay].waitingList = [];
+            }
+            return copyState.days[copySelectedDay];
+        }
+
+        function createDefaultCompSlotData() {
+            return {
+                pendingCat3: '',
+                cat3FirstRegTime: '',
+                pendingCat4: '',
+                cat4FirstRegTime: '',
+                feverClinic: '',
+                feverClinicNotes: [],
+                transferOther: '',
+                transferOtherNotes: [],
+                admHn: '',
+                admSetback: '',
+                admPorter: '',
+                psyEmw: '',
+                psyEmwNotes: [],
+                staffSl: '',
+                staffSlEntries: []
+            };
+        }
+
+        function createDefaultCompState() {
+            const days = {};
+            for (let d = 0; d <= 6; d++) {
+                days[d] = {};
+                COMP_TIMESLOTS.forEach(slot => {
+                    days[d][slot] = createDefaultCompSlotData();
+                });
+            }
+            return { days };
+        }
+
+        function loadCompState() {
+            try {
+                const raw = localStorage.getItem(COMP_STORAGE_KEY);
+                const fresh = createDefaultCompState();
+                if (!raw) return fresh;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.days) {
+                    for (let d = 0; d <= 6; d++) {
+                        if (parsed.days[d]) {
+                            COMP_TIMESLOTS.forEach(slot => {
+                                if (parsed.days[d][slot]) {
+                                    fresh.days[d][slot] = {
+                                        ...createDefaultCompSlotData(),
+                                        ...parsed.days[d][slot]
+                                    };
+                                }
+                            });
+                        }
+                    }
+                }
+                return fresh;
+            } catch (e) {
+                return createDefaultCompState();
+            }
+        }
+
+        function saveCompState() {
+            localStorage.setItem(COMP_STORAGE_KEY, JSON.stringify(compState));
+            scheduleCloudSync();
+        }
+
+        function getActiveCompSlotData() {
+            if (!compState.days[compSelectedDay]) {
+                compState.days[compSelectedDay] = {};
+            }
+            if (!compState.days[compSelectedDay][compSelectedSlot]) {
+                compState.days[compSelectedDay][compSelectedSlot] = createDefaultCompSlotData();
+            }
+            return compState.days[compSelectedDay][compSelectedSlot];
+        }
+
+        function showCoverPage() {
+            const cover = document.getElementById('cover-page');
+            const newPage = document.getElementById('new-custom-page');
+            const system = document.getElementById('bed-system-view');
+            const copySystem = document.getElementById('copy-bed-system-view');
+            cover.classList.remove('hidden');
+            cover.classList.add('flex');
+            newPage.classList.add('hidden');
+            newPage.classList.remove('flex');
+            system.classList.add('hidden');
+            system.classList.remove('flex');
+            copySystem.classList.add('hidden');
+            copySystem.classList.remove('flex');
+            localStorage.setItem(VIEW_KEY, 'cover');
+        }
+
+        function openNewCoverPage() {
+            const cover = document.getElementById('cover-page');
+            const newPage = document.getElementById('new-custom-page');
+            const system = document.getElementById('bed-system-view');
+            const copySystem = document.getElementById('copy-bed-system-view');
+            cover.classList.add('hidden');
+            cover.classList.remove('flex');
+            system.classList.add('hidden');
+            system.classList.remove('flex');
+            copySystem.classList.add('hidden');
+            copySystem.classList.remove('flex');
+            newPage.classList.remove('hidden');
+            newPage.classList.add('flex');
+            localStorage.setItem(VIEW_KEY, 'new');
+            loadComprehensiveSlotData();
+        }
+
+        function enterBedSystem() {
+            const cover = document.getElementById('cover-page');
+            const newPage = document.getElementById('new-custom-page');
+            const system = document.getElementById('bed-system-view');
+            const copySystem = document.getElementById('copy-bed-system-view');
+            cover.classList.add('hidden');
+            cover.classList.remove('flex');
+            newPage.classList.add('hidden');
+            newPage.classList.remove('flex');
+            copySystem.classList.add('hidden');
+            copySystem.classList.remove('flex');
+            system.classList.remove('hidden');
+            system.classList.add('flex');
+            localStorage.setItem(VIEW_KEY, 'system');
+            renderAll();
+        }
+
+        function enterCopyBedSystem() {
+            const cover = document.getElementById('cover-page');
+            const newPage = document.getElementById('new-custom-page');
+            const system = document.getElementById('bed-system-view');
+            const copySystem = document.getElementById('copy-bed-system-view');
+            cover.classList.add('hidden');
+            cover.classList.remove('flex');
+            newPage.classList.add('hidden');
+            newPage.classList.remove('flex');
+            system.classList.add('hidden');
+            system.classList.remove('flex');
+            copySystem.classList.remove('hidden');
+            copySystem.classList.add('flex');
+            localStorage.setItem(VIEW_KEY, 'copy-system');
+            renderCopyAll();
+        }
+
+        function selectWeekday(dayIndex) {
+            selectedDay = Number(dayIndex);
+            renderAll();
+        }
+
+        function selectCopyWeekday(dayIndex) {
+            copySelectedDay = Number(dayIndex);
+            renderCopyAll();
+        }
+
+        function updateWeekdayButtons() {
+            document.querySelectorAll('.weekday-btn').forEach(btn => {
+                const day = Number(btn.dataset.day);
+                if (day === selectedDay) {
+                    btn.className = 'weekday-btn px-2.5 py-1 rounded-lg border border-blue-600 bg-blue-600 text-white font-extrabold shadow-xs transition cursor-pointer';
+                } else {
+                    btn.className = 'weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                }
+            });
+        }
+
+        function updateCopyWeekdayButtons() {
+            document.querySelectorAll('.copy-weekday-btn').forEach(btn => {
+                const day = Number(btn.dataset.copyDay);
+                if (day === copySelectedDay) {
+                    btn.className = 'copy-weekday-btn px-2.5 py-1 rounded-lg border border-cyan-600 bg-cyan-600 text-white font-extrabold shadow-xs transition cursor-pointer';
+                } else {
+                    btn.className = 'copy-weekday-btn px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                }
+            });
+        }
+
+        function renderAll() {
+            updateWeekdayButtons();
+            renderBeds();
+            renderWaitingList('main');
+            updateComprehensiveBedCounts();
+        }
+
+        function renderCopyAll() {
+            updateCopyWeekdayButtons();
+            renderCopyBeds();
+            renderWaitingList('copy');
+            updateComprehensiveBedCounts();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function getBedDisplayLabel(bed) {
+            if (bed.gender === 'F') return `女-${bed.number}`;
+            if (bed.gender === 'M') return `男-${bed.number}`;
+            return `細房-${bed.number}`;
+        }
+
+        function getCopyBedDisplayLabel(bed) {
+            if (bed.gender === 'F') return `女-${bed.number}`;
+            if (bed.gender === 'M') return `男-${bed.number}`;
+            return `Buffer-${bed.number}`;
+        }
+
+        function getBufferGenderTag(bed) {
+            if (bed.gender !== 'B' || bed.status !== 'occupied') return '';
+            if (bed.occupantGender === 'M') {
+                return `<span title="點擊切換男/女" onclick="event.stopPropagation(); toggleBufferOccupantGender('${bed.id}', 'main')" class="px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black leading-none cursor-pointer">男</span>`;
+            }
+            if (bed.occupantGender === 'F') {
+                return `<span title="點擊切換男/女" onclick="event.stopPropagation(); toggleBufferOccupantGender('${bed.id}', 'main')" class="px-1.5 py-0.5 rounded bg-pink-600 hover:bg-pink-700 text-white text-[10px] font-black leading-none cursor-pointer">女</span>`;
+            }
+            return '';
+        }
+
+        function getCopyBufferGenderTag(bed) {
+            if (bed.gender !== 'B' || bed.status !== 'occupied') return '';
+            if (bed.occupantGender === 'M') {
+                return `<span title="點擊切換男/女" onclick="event.stopPropagation(); toggleBufferOccupantGender('${bed.id}', 'copy')" class="px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-black leading-none cursor-pointer">男</span>`;
+            }
+            if (bed.occupantGender === 'F') {
+                return `<span title="點擊切換男/女" onclick="event.stopPropagation(); toggleBufferOccupantGender('${bed.id}', 'copy')" class="px-1.5 py-0.5 rounded bg-pink-600 hover:bg-pink-700 text-white text-[10px] font-black leading-none cursor-pointer">女</span>`;
+            }
+            return '';
+        }
+
+        function getCopyUnitTag(bed) {
+            if (bed.status !== 'occupied' || !bed.unit) return '';
+            if (bed.unit === 'AEEM') {
+                return `<span title="點擊切換 AEEM/OBS" onclick="event.stopPropagation(); toggleCopyBedUnit('${bed.id}')" class="px-1.5 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black leading-none cursor-pointer">AEEM</span>`;
+            }
+            if (bed.unit === 'OBS') {
+                return `<span title="點擊切換 AEEM/OBS" onclick="event.stopPropagation(); toggleCopyBedUnit('${bed.id}')" class="px-1.5 py-0.5 rounded bg-cyan-600 hover:bg-cyan-700 text-white text-[10px] font-black leading-none cursor-pointer">OBS</span>`;
+            }
+            return '';
+        }
+
+        function toggleBufferOccupantGender(bedId, systemType = 'main') {
+            const targetState = systemType === 'copy' ? getCopyActiveDayData() : getActiveDayData();
+            const bed = targetState.beds.find(b => b.id === bedId);
+            if (!bed || bed.gender !== 'B' || bed.status !== 'occupied') return;
+            bed.occupantGender = bed.occupantGender === 'M' ? 'F' : 'M';
+            if (systemType === 'copy') {
+                saveCopyState();
+                renderCopyAll();
+            } else {
+                saveState();
+                renderAll();
+            }
+        }
+
+        function toggleCopyBedUnit(bedId) {
+            const dayData = getCopyActiveDayData();
+            const bed = dayData.beds.find(b => b.id === bedId);
+            if (!bed || bed.status !== 'occupied') return;
+            bed.unit = bed.unit === 'AEEM' ? 'OBS' : 'AEEM';
+            saveCopyState();
+            renderCopyAll();
+        }
+
+        function renderBeds() {
+            const dayData = getActiveDayData();
+            const femaleList = document.getElementById('female-beds-list');
+            const maleList = document.getElementById('male-beds-list');
+            const bufferList = document.getElementById('buffer-beds-list');
+            femaleList.innerHTML = '';
+            maleList.innerHTML = '';
+            bufferList.innerHTML = '';
+
+            let femaleAvail = 0, femaleReported = 0, femaleOccupied = 0;
+            let maleAvail = 0, maleReported = 0, maleOccupied = 0;
+            let bufferAvail = 0, bufferReported = 0, bufferOccupied = 0;
+
+            dayData.beds.forEach(bed => {
+                if (bed.gender === 'F') {
+                    if (bed.status === 'available') femaleAvail++;
+                    else if (bed.status === 'reported') femaleReported++;
+                    else if (bed.status === 'occupied') femaleOccupied++;
+                } else if (bed.gender === 'M') {
+                    if (bed.status === 'available') maleAvail++;
+                    else if (bed.status === 'reported') maleReported++;
+                    else if (bed.status === 'occupied') maleOccupied++;
+                } else {
+                    if (bed.status === 'available') bufferAvail++;
+                    else if (bed.status === 'reported') bufferReported++;
+                    else if (bed.status === 'occupied') bufferOccupied++;
+                }
+
+                const card = createBedCard(bed, 'main');
+                if (bed.gender === 'F') femaleList.appendChild(card);
+                else if (bed.gender === 'M') maleList.appendChild(card);
+                else bufferList.appendChild(card);
+            });
+
+            document.getElementById('female-avail-count').textContent = femaleAvail;
+            document.getElementById('male-avail-count').textContent = maleAvail;
+            document.getElementById('buffer-avail-count').textContent = bufferAvail;
+            document.getElementById('female-summary').textContent = `總共 ${FEMALE_BED_COUNT} 張（${FEMALE_BED_START}-${FEMALE_BED_END}）· 已報床 ${femaleReported} · 已入住 ${femaleOccupied}`;
+            document.getElementById('male-summary').textContent = `總共 ${MALE_BED_COUNT} 張（${MALE_BED_START}-${MALE_BED_END}）· 已報床 ${maleReported} · 已入住 ${maleOccupied}`;
+            document.getElementById('buffer-summary').textContent = `總共 ${BUFFER_BED_COUNT} 張 · 已報床 ${bufferReported} · 已入住 ${bufferOccupied}`;
+        }
+
+        function renderCopyBeds() {
+            const dayData = getCopyActiveDayData();
+            const femaleList = document.getElementById('copy-female-beds-list');
+            const maleList = document.getElementById('copy-male-beds-list');
+            const bufferList = document.getElementById('copy-buffer-beds-list');
+            femaleList.innerHTML = '';
+            maleList.innerHTML = '';
+            bufferList.innerHTML = '';
+
+            let femaleAvail = 0, femaleReported = 0, femaleOccupied = 0;
+            let maleAvail = 0, maleReported = 0, maleOccupied = 0;
+            let bufferAvail = 0, bufferReported = 0, bufferOccupied = 0;
+
+            dayData.beds.forEach(bed => {
+                if (bed.gender === 'F') {
+                    if (bed.status === 'available') femaleAvail++;
+                    else if (bed.status === 'reported') femaleReported++;
+                    else if (bed.status === 'occupied') femaleOccupied++;
+                } else if (bed.gender === 'M') {
+                    if (bed.status === 'available') maleAvail++;
+                    else if (bed.status === 'reported') maleReported++;
+                    else if (bed.status === 'occupied') maleOccupied++;
+                } else {
+                    if (bed.status === 'available') bufferAvail++;
+                    else if (bed.status === 'reported') bufferReported++;
+                    else if (bed.status === 'occupied') bufferOccupied++;
+                }
+
+                const card = createBedCard(bed, 'copy');
+                if (bed.gender === 'F') femaleList.appendChild(card);
+                else if (bed.gender === 'M') maleList.appendChild(card);
+                else bufferList.appendChild(card);
+            });
+
+            document.getElementById('copy-female-avail-count').textContent = femaleAvail;
+            document.getElementById('copy-male-avail-count').textContent = maleAvail;
+            document.getElementById('copy-buffer-avail-count').textContent = bufferAvail;
+            document.getElementById('copy-female-summary').textContent = `總共 ${COPY_FEMALE_BED_COUNT} 張（1-9、22）· 已報床 ${femaleReported} · 已入住 ${femaleOccupied}`;
+            document.getElementById('copy-male-summary').textContent = `總共 ${COPY_MALE_BED_COUNT} 張（10-18）· 已報床 ${maleReported} · 已入住 ${maleOccupied}`;
+            document.getElementById('copy-buffer-summary').textContent = `總共 ${COPY_BUFFER_BED_COUNT} 張（19-20）· 已報床 ${bufferReported} · 已入住 ${bufferOccupied}`;
+        }
+
+        function createBedCard(bed, systemType = 'main') {
+            const label = systemType === 'copy' ? getCopyBedDisplayLabel(bed) : getBedDisplayLabel(bed);
+            const isDischargeToday = bed.status === 'occupied' && Boolean(bed.dischargeToday);
+            const bufferGenderTag = systemType === 'copy' ? getCopyBufferGenderTag(bed) : getBufferGenderTag(bed);
+            const copyUnitTag = systemType === 'copy' ? getCopyUnitTag(bed) : '';
+
+            let cardStyle = 'bg-emerald-50 border-emerald-300 hover:border-emerald-500';
+            let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">🟢 空床</span>';
+            let infoHtml = '<div class="text-xs font-bold text-emerald-700 mt-2">可立即報床</div>';
+
+            if (bed.status === 'reported') {
+                cardStyle = 'bg-amber-50 border-amber-400 hover:border-amber-600';
+                statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white">🟡 已報床</span>';
+            } else if (bed.status === 'occupied') {
+                if (isDischargeToday) {
+                    cardStyle = 'bg-sky-100 border-sky-500 hover:border-sky-700';
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-600 text-white">🔵 預計今天出院</span>';
+                } else {
+                    cardStyle = 'bg-rose-50 border-rose-400 hover:border-rose-600';
+                    statusBadge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white">🔴 已入住</span>';
+                }
+            }
+
+            if (bed.status !== 'available') {
+                const ageText = bed.age ? `${escapeHtml(bed.age)}歲` : '';
+                const diagText = bed.diagnosis ? escapeHtml(bed.diagnosis) : '';
+                const detailLine = [ageText, diagText].filter(Boolean).join(' · ') || '已登記病患';
+                const regTimeLine = (bed.status === 'reported' && bed.registeredAt)
+                    ? `<div class="text-[11px] font-extrabold text-amber-800 bg-amber-100/80 border border-amber-300/70 rounded-md px-1.5 py-0.5 mt-1 inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[10px]"></i><span>登記：${escapeHtml(bed.registeredAt)}</span></div>`
+                    : '';
+                infoHtml = `
+                    <div class="mt-2 space-y-0.5">
+                        <div class="text-xs font-bold text-slate-900 truncate" title="${detailLine}">${detailLine}</div>
+                        ${regTimeLine}
+                    </div>
+                `;
+            }
+
+            const card = document.createElement('div');
+            card.className = `bed-card rounded-xl border-2 p-3 flex flex-col justify-between min-h-[104px] select-none cursor-pointer ${cardStyle}`;
+            card.onclick = () => cycleBedStatus(bed.id, systemType);
+            card.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between gap-1">
+                        <div class="flex items-center gap-1 flex-wrap">
+                            <span class="text-sm font-black text-slate-900">${label}</span>
+                            ${bufferGenderTag}
+                            ${copyUnitTag}
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    ${infoHtml}
+                </div>
+            `;
+            return card;
+        }
+
+        function renderWaitingList(systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const listEl = document.getElementById(isCopy ? 'copy-waiting-list' : 'main-waiting-list');
+            const summaryEl = document.getElementById(isCopy ? 'copy-waiting-summary' : 'main-waiting-summary');
+            const waitingList = dayData.waitingList || [];
+
+            summaryEl.textContent = `目前等候報床人數：${waitingList.length} 人`;
+            listEl.innerHTML = '';
+
+            if (waitingList.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-6 text-xs font-bold text-slate-400">
+                        暫無額外等候報床病患
+                    </div>
+                `;
+                return;
+            }
+
+            waitingList.forEach((item, index) => {
+                const genderBadge = item.gender === 'F'
+                    ? '<span class="px-2 py-0.5 rounded-lg bg-pink-600 text-white text-xs font-black">女</span>'
+                    : '<span class="px-2 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-black">男</span>';
+                const ageText = item.age ? `${escapeHtml(item.age)}歲` : '';
+                const diagText = item.diagnosis ? escapeHtml(item.diagnosis) : '';
+                const infoText = [ageText, diagText].filter(Boolean).join(' · ') || '額外報床病患';
+                const timeBadge = item.registeredAt
+                    ? `<span class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md"><i class="fa-regular fa-clock mr-1"></i>登記：${escapeHtml(item.registeredAt)}</span>`
+                    : '';
+
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl border border-amber-200 bg-amber-50/70';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-black flex items-center justify-center">${index + 1}</span>
+                        ${genderBadge}
+                        <span class="text-sm font-extrabold text-slate-900">${infoText}</span>
+                        ${timeBadge}
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="assignWaitingToAvailableBed('${item.id}', '${systemType}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-xs transition cursor-pointer">
+                            編配空床
+                        </button>
+                        <button type="button" onclick="removeWaitingPatient('${item.id}', '${systemType}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-extrabold transition cursor-pointer">
+                            移除
+                        </button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        function openWaitingModal(systemType = 'main') {
+            pendingWaitingSystem = systemType;
+            const modal = document.getElementById('waiting-modal');
+            const titleEl = document.getElementById('waiting-modal-title');
+            titleEl.textContent = systemType === 'copy'
+                ? 'AEEM/Obs · 加入額外報床 Waiting List'
+                : 'EMW · 加入額外報床 Waiting List';
+
+            const maleRadio = document.querySelector('input[name="waiting-gender"][value="M"]');
+            if (maleRadio) maleRadio.checked = true;
+            document.getElementById('waiting-age').value = '';
+            document.getElementById('waiting-diagnosis').value = '';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeWaitingModal() {
+            const modal = document.getElementById('waiting-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitWaitingForm(event) {
+            event.preventDefault();
+            const isCopy = pendingWaitingSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const genderEl = document.querySelector('input[name="waiting-gender"]:checked');
+            const gender = genderEl ? genderEl.value : 'M';
+            const age = document.getElementById('waiting-age').value.trim();
+            const diagnosis = document.getElementById('waiting-diagnosis').value.trim();
+
+            dayData.waitingList.push({
+                id: 'W-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                gender,
+                age,
+                diagnosis,
+                registeredAt: getCurrentTimeLabel()
+            });
+
+            if (isCopy) {
+                saveCopyState();
+                renderCopyAll();
+            } else {
+                saveState();
+                renderAll();
+            }
+            closeWaitingModal();
+        }
+
+        function assignWaitingToAvailableBed(waitingId, systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const idx = dayData.waitingList.findIndex(w => w.id === waitingId);
+            if (idx === -1) return;
+            const item = dayData.waitingList[idx];
+
+            // 優先搵同性別空床，無就搵 Buffer 空床
+            let targetBed = dayData.beds.find(b => b.gender === item.gender && b.status === 'available');
+            if (!targetBed) {
+                targetBed = dayData.beds.find(b => b.gender === 'B' && b.status === 'available');
+            }
+            if (!targetBed) {
+                alert(`目前暫無可編配的${item.gender === 'F' ? '女床' : '男床'}或 Buffer 空床！`);
+                return;
+            }
+
+            targetBed.status = 'reported';
+            targetBed.age = item.age || '';
+            targetBed.diagnosis = item.diagnosis || '';
+            targetBed.registeredAt = item.registeredAt || getCurrentTimeLabel();
+            targetBed.dischargeToday = false;
+            if (targetBed.gender === 'B') {
+                targetBed.occupantGender = item.gender;
+            }
+
+            dayData.waitingList.splice(idx, 1);
+
+            if (isCopy) {
+                saveCopyState();
+                renderCopyAll();
+            } else {
+                saveState();
+                renderAll();
+            }
+        }
+
+        function removeWaitingPatient(waitingId, systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            dayData.waitingList = dayData.waitingList.filter(w => w.id !== waitingId);
+            if (isCopy) {
+                saveCopyState();
+                renderCopyAll();
+            } else {
+                saveState();
+                renderAll();
+            }
+        }
+
+        function cycleBedStatus(bedId, systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === bedId);
+            if (!bed) return;
+
+            if (bed.status === 'available') {
+                openReportModalForBed(bedId, systemType);
+            } else if (bed.status === 'reported') {
+                if (isCopy) {
+                    openCopyUnitModal(bedId);
+                } else if (bed.gender === 'B') {
+                    openBufferGenderModal(bedId, 'main');
+                } else {
+                    bed.status = 'occupied';
+                    bed.dischargeToday = false;
+                    saveState();
+                    renderAll();
+                }
+            } else {
+                openOccupiedModal(bedId, systemType);
+            }
+        }
+
+        function openCopyUnitModal(bedId) {
+            const dayData = getCopyActiveDayData();
+            const bed = dayData.beds.find(b => b.id === bedId);
+            if (!bed) return;
+            pendingCopyUnitBedId = bedId;
+            const modal = document.getElementById('copy-unit-modal');
+            const titleEl = document.getElementById('copy-unit-modal-title');
+            const bufferGenderBox = document.getElementById('copy-unit-buffer-gender-box');
+
+            titleEl.textContent = `${getCopyBedDisplayLabel(bed)} 轉為已入住 · 請選擇單位`;
+            if (bed.gender === 'B') {
+                bufferGenderBox.classList.remove('hidden');
+                const targetG = bed.occupantGender === 'F' ? 'F' : 'M';
+                const radio = document.querySelector(`input[name="copy-unit-buffer-gender"][value="${targetG}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                bufferGenderBox.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCopyUnitModal() {
+            pendingCopyUnitBedId = null;
+            const modal = document.getElementById('copy-unit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmCopyUnitSelection(unitName) {
+            if (!pendingCopyUnitBedId) return;
+            const dayData = getCopyActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingCopyUnitBedId);
+            if (bed) {
+                bed.status = 'occupied';
+                bed.unit = unitName;
+                bed.dischargeToday = false;
+                if (bed.gender === 'B') {
+                    const gRadio = document.querySelector('input[name="copy-unit-buffer-gender"]:checked');
+                    bed.occupantGender = gRadio ? gRadio.value : 'M';
+                }
+                saveCopyState();
+                renderCopyAll();
+            }
+            closeCopyUnitModal();
+        }
+
+        function clearCopyUnitFromModal() {
+            if (!pendingCopyUnitBedId) return;
+            const dayData = getCopyActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingCopyUnitBedId);
+            if (bed) {
+                bed.status = 'available';
+                bed.unit = '';
+                bed.occupantGender = '';
+                bed.age = '';
+                bed.diagnosis = '';
+                bed.registeredAt = '';
+                bed.dischargeToday = false;
+                saveCopyState();
+                renderCopyAll();
+            }
+            closeCopyUnitModal();
+        }
+
+        function openBufferGenderModal(bedId, systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === bedId);
+            if (!bed) return;
+            pendingBufferGenderBedId = bedId;
+            pendingBufferGenderSystem = systemType;
+            const modal = document.getElementById('buffer-gender-modal');
+            const titleEl = document.getElementById('buffer-gender-modal-title');
+            titleEl.textContent = `${isCopy ? getCopyBedDisplayLabel(bed) : getBedDisplayLabel(bed)} 轉為已入住 · 請選擇性別`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeBufferGenderModal() {
+            pendingBufferGenderBedId = null;
+            const modal = document.getElementById('buffer-gender-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmBufferGender(genderCode) {
+            if (!pendingBufferGenderBedId) return;
+            const isCopy = pendingBufferGenderSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingBufferGenderBedId);
+            if (bed) {
+                bed.status = 'occupied';
+                bed.occupantGender = genderCode;
+                bed.dischargeToday = false;
+                if (isCopy) {
+                    saveCopyState();
+                    renderCopyAll();
+                } else {
+                    saveState();
+                    renderAll();
+                }
+            }
+            closeBufferGenderModal();
+        }
+
+        function clearBufferFromGenderModal() {
+            if (!pendingBufferGenderBedId) return;
+            const isCopy = pendingBufferGenderSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingBufferGenderBedId);
+            if (bed) {
+                bed.status = 'available';
+                bed.occupantGender = '';
+                bed.unit = '';
+                bed.age = '';
+                bed.diagnosis = '';
+                bed.registeredAt = '';
+                bed.dischargeToday = false;
+                if (isCopy) {
+                    saveCopyState();
+                    renderCopyAll();
+                } else {
+                    saveState();
+                    renderAll();
+                }
+            }
+            closeBufferGenderModal();
+        }
+
+        function toggleOccupiedRegisterSection() {
+            const checked = document.getElementById('occupied-register-report').checked;
+            const fieldsEl = document.getElementById('occupied-register-fields');
+            if (checked) {
+                fieldsEl.classList.remove('hidden');
+            } else {
+                fieldsEl.classList.add('hidden');
+            }
+        }
+
+        function openOccupiedModal(bedId, systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === bedId);
+            if (!bed) return;
+
+            pendingOccupiedBedId = bedId;
+            pendingOccupiedSystem = systemType;
+
+            const modal = document.getElementById('occupied-modal');
+            const titleEl = document.getElementById('occupied-modal-title');
+            const dischargeCheckbox = document.getElementById('occupied-discharge-today');
+            const registerCheckbox = document.getElementById('occupied-register-report');
+            const registerFields = document.getElementById('occupied-register-fields');
+            const reportAgeInput = document.getElementById('occupied-report-age');
+            const reportDiagInput = document.getElementById('occupied-report-diagnosis');
+            const bufferGenderBox = document.getElementById('occupied-buffer-gender-box');
+            const toggleUnitBtn = document.getElementById('occupied-toggle-unit-btn');
+
+            titleEl.textContent = `${isCopy ? getCopyBedDisplayLabel(bed) : getBedDisplayLabel(bed)} · 已入住設定`;
+            dischargeCheckbox.checked = Boolean(bed.dischargeToday);
+            registerCheckbox.checked = false;
+            registerFields.classList.add('hidden');
+            reportAgeInput.value = bed.age || '';
+            reportDiagInput.value = bed.diagnosis || '';
+
+            if (bed.gender === 'B') {
+                bufferGenderBox.classList.remove('hidden');
+                const currentG = bed.occupantGender || 'M';
+                const radio = document.querySelector(`input[name="occupied-buffer-gender"][value="${currentG}"]`);
+                if (radio) radio.checked = true;
+            } else {
+                bufferGenderBox.classList.add('hidden');
+            }
+
+            if (isCopy) {
+                toggleUnitBtn.classList.remove('hidden');
+                const currentUnit = bed.unit || 'AEEM';
+                toggleUnitBtn.textContent = `單位切換（目前：${currentUnit} → 轉為 ${currentUnit === 'AEEM' ? 'OBS' : 'AEEM'}）`;
+            } else {
+                toggleUnitBtn.classList.add('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeOccupiedModal() {
+            pendingOccupiedBedId = null;
+            const modal = document.getElementById('occupied-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveOccupiedSettings() {
+            if (!pendingOccupiedBedId) return;
+            const isCopy = pendingOccupiedSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingOccupiedBedId);
+            if (bed) {
+                bed.dischargeToday = document.getElementById('occupied-discharge-today').checked;
+                if (document.getElementById('occupied-register-report').checked) {
+                    bed.age = document.getElementById('occupied-report-age').value.trim();
+                    bed.diagnosis = document.getElementById('occupied-report-diagnosis').value.trim();
+                }
+                if (bed.gender === 'B') {
+                    const selectedRadio = document.querySelector('input[name="occupied-buffer-gender"]:checked');
+                    bed.occupantGender = selectedRadio ? selectedRadio.value : (bed.occupantGender || 'M');
+                }
+                if (isCopy) {
+                    saveCopyState();
+                    renderCopyAll();
+                } else {
+                    saveState();
+                    renderAll();
+                }
+            }
+            closeOccupiedModal();
+        }
+
+        function convertOccupiedToReported() {
+            if (!pendingOccupiedBedId) return;
+            const isCopy = pendingOccupiedSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingOccupiedBedId);
+            if (bed) {
+                bed.status = 'reported';
+                bed.dischargeToday = false;
+                bed.age = document.getElementById('occupied-report-age').value.trim();
+                bed.diagnosis = document.getElementById('occupied-report-diagnosis').value.trim();
+                bed.registeredAt = getCurrentTimeLabel();
+                if (bed.gender === 'B') {
+                    const selectedRadio = document.querySelector('input[name="occupied-buffer-gender"]:checked');
+                    bed.occupantGender = selectedRadio ? selectedRadio.value : (bed.occupantGender || 'M');
+                }
+                if (isCopy) {
+                    saveCopyState();
+                    renderCopyAll();
+                } else {
+                    saveState();
+                    renderAll();
+                }
+            }
+            closeOccupiedModal();
+        }
+
+        function toggleOccupiedCopyUnit() {
+            if (!pendingOccupiedBedId || pendingOccupiedSystem !== 'copy') return;
+            const dayData = getCopyActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingOccupiedBedId);
+            if (bed) {
+                bed.unit = bed.unit === 'AEEM' ? 'OBS' : 'AEEM';
+                saveCopyState();
+                renderCopyAll();
+            }
+            closeOccupiedModal();
+        }
+
+        function clearOccupiedBed() {
+            if (!pendingOccupiedBedId) return;
+            const isCopy = pendingOccupiedSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === pendingOccupiedBedId);
+            if (bed) {
+                bed.status = 'available';
+                bed.occupantGender = '';
+                bed.unit = '';
+                bed.age = '';
+                bed.diagnosis = '';
+                bed.registeredAt = '';
+                bed.dischargeToday = false;
+                if (isCopy) {
+                    saveCopyState();
+                    renderCopyAll();
+                } else {
+                    saveState();
+                    renderAll();
+                }
+            }
+            closeOccupiedModal();
+        }
+
+        function openReportModal(defaultGender = 'M', systemType = 'main') {
+            pendingReportBedId = null;
+            pendingReportSystem = systemType;
+            const modal = document.getElementById('report-modal');
+            const titleEl = document.getElementById('report-modal-title');
+            const genderSection = document.getElementById('report-gender-section');
+            titleEl.textContent = systemType === 'copy'
+                ? 'AEEM/Obs · 登記報床病人資料'
+                : 'EMW · 登記報床病人資料';
+            genderSection.classList.remove('hidden');
+
+            const radio = document.querySelector(`input[name="report-gender"][value="${defaultGender}"]`);
+            if (radio) radio.checked = true;
+
+            document.getElementById('report-age').value = '';
+            document.getElementById('report-diagnosis').value = '';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openReportModalForBed(bedId, systemType = 'main') {
+            const isCopy = systemType === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const bed = dayData.beds.find(b => b.id === bedId);
+            if (!bed) return;
+
+            pendingReportBedId = bedId;
+            pendingReportSystem = systemType;
+            const modal = document.getElementById('report-modal');
+            const titleEl = document.getElementById('report-modal-title');
+            const genderSection = document.getElementById('report-gender-section');
+
+            titleEl.textContent = `${isCopy ? getCopyBedDisplayLabel(bed) : getBedDisplayLabel(bed)} 報床 · 病人資料`;
+            if (bed.gender === 'B') {
+                genderSection.classList.add('hidden');
+            } else {
+                genderSection.classList.remove('hidden');
+                const radio = document.querySelector(`input[name="report-gender"][value="${bed.gender}"]`);
+                if (radio) radio.checked = true;
+            }
+
+            document.getElementById('report-age').value = bed.age || '';
+            document.getElementById('report-diagnosis').value = bed.diagnosis || '';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReportModal() {
+            pendingReportBedId = null;
+            const modal = document.getElementById('report-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitReportForm(event) {
+            event.preventDefault();
+            const isCopy = pendingReportSystem === 'copy';
+            const dayData = isCopy ? getCopyActiveDayData() : getActiveDayData();
+            const genderEl = document.querySelector('input[name="report-gender"]:checked');
+            const gender = genderEl ? genderEl.value : 'M';
+            const age = document.getElementById('report-age').value.trim();
+            const diagnosis = document.getElementById('report-diagnosis').value.trim();
+
+            let targetBed = null;
+            if (pendingReportBedId) {
+                targetBed = dayData.beds.find(b => b.id === pendingReportBedId);
+            }
+            if (!targetBed) {
+                targetBed = dayData.beds.find(b => b.gender === gender && b.status === 'available');
+            }
+            if (!targetBed) {
+                alert(`目前${gender === 'F' ? '女人病床' : '男人病床'}已無空床！`);
+                return;
+            }
+
+            targetBed.status = 'reported';
+            targetBed.age = age;
+            targetBed.diagnosis = diagnosis;
+            targetBed.registeredAt = getCurrentTimeLabel();
+            targetBed.dischargeToday = false;
+
+            if (isCopy) {
+                saveCopyState();
+                renderCopyAll();
+            } else {
+                saveState();
+                renderAll();
+            }
+            closeReportModal();
+        }
+
+        function selectCompWeekday(dayIndex) {
+            compSelectedDay = Number(dayIndex);
+            loadComprehensiveSlotData();
+        }
+
+        function selectCompTimeslot(slot) {
+            compSelectedSlot = slot;
+            loadComprehensiveSlotData();
+        }
+
+        function updateCompSelectionButtons() {
+            document.querySelectorAll('.comp-day-btn').forEach(btn => {
+                const day = Number(btn.dataset.compDay);
+                if (day === compSelectedDay) {
+                    btn.className = 'comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-indigo-600 bg-indigo-600 text-white shadow-xs transition cursor-pointer';
+                } else {
+                    btn.className = 'comp-day-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                }
+            });
+
+            document.querySelectorAll('.comp-slot-btn').forEach(btn => {
+                const slot = btn.dataset.compSlot;
+                if (slot === compSelectedSlot) {
+                    btn.className = 'comp-slot-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-black border border-indigo-600 bg-indigo-600 text-white shadow-sm transition cursor-pointer text-center';
+                } else {
+                    btn.className = 'comp-slot-btn py-2 px-3 rounded-2xl text-xs sm:text-sm font-black border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 transition cursor-pointer text-center';
+                }
+            });
+        }
+
+        function loadComprehensiveSlotData() {
+            updateCompSelectionButtons();
+            const slotData = getActiveCompSlotData();
+            document.getElementById('comp-pending-cat3').value = slotData.pendingCat3 || '';
+            document.getElementById('comp-cat3-first-reg-time').value = slotData.cat3FirstRegTime || '';
+            document.getElementById('comp-pending-cat4').value = slotData.pendingCat4 || '';
+            document.getElementById('comp-cat4-first-reg-time').value = slotData.cat4FirstRegTime || '';
+            document.getElementById('comp-fever-clinic').value = slotData.feverClinic || '';
+            document.getElementById('comp-transfer-other').value = slotData.transferOther || '';
+            document.getElementById('comp-adm-hn').value = slotData.admHn || '';
+            document.getElementById('comp-adm-setback').value = slotData.admSetback || '';
+            document.getElementById('comp-adm-porter').value = slotData.admPorter || '';
+            document.getElementById('comp-psy-emw').value = slotData.psyEmw || '';
+            document.getElementById('comp-staff-sl').value = slotData.staffSl || '';
+
+            renderCompFreeTextFields('comp-fever-clinic-notes', slotData.feverClinicNotes || []);
+            renderCompFreeTextFields('comp-transfer-other-notes', slotData.transferOtherNotes || []);
+            renderCompFreeTextFields('comp-psy-emw-notes', slotData.psyEmwNotes || []);
+            renderCompStaffSlEntries(slotData.staffSlEntries || []);
+
+            updateComprehensiveDisplay(false);
+        }
+
+        function renderCompFreeTextFields(fieldKey, values) {
+            const listEl = document.getElementById(`${fieldKey}-list`);
+            if (!listEl) return;
+            listEl.innerHTML = '';
+            values.forEach((val, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = val;
+                input.placeholder = 'Remark...';
+                input.className = 'flex-1 border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-800 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500';
+                input.oninput = () => updateCompFreeTextValue(fieldKey, idx, input.value);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.dataset.skipPin = 'true';
+                delBtn.title = '刪除此欄';
+                delBtn.className = 'px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition cursor-pointer';
+                delBtn.textContent = '✕';
+                delBtn.onclick = () => removeCompFreeTextField(fieldKey, idx);
+
+                row.appendChild(input);
+                row.appendChild(delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
+        function getCompNotesArrayName(fieldKey) {
+            if (fieldKey === 'comp-fever-clinic-notes') return 'feverClinicNotes';
+            if (fieldKey === 'comp-transfer-other-notes') return 'transferOtherNotes';
+            if (fieldKey === 'comp-psy-emw-notes') return 'psyEmwNotes';
+            return null;
+        }
+
+        function addCompFreeTextField(fieldKey) {
+            const propName = getCompNotesArrayName(fieldKey);
+            if (!propName) return;
+            const slotData = getActiveCompSlotData();
+            if (!Array.isArray(slotData[propName])) slotData[propName] = [];
+            slotData[propName].push('');
+            saveCompState();
+            renderCompFreeTextFields(fieldKey, slotData[propName]);
+            const listEl = document.getElementById(`${fieldKey}-list`);
+            const inputs = listEl ? listEl.querySelectorAll('input') : [];
+            if (inputs.length > 0) inputs[inputs.length - 1].focus();
+        }
+
+        function updateCompFreeTextValue(fieldKey, idx, newValue) {
+            const propName = getCompNotesArrayName(fieldKey);
+            if (!propName) return;
+            const slotData = getActiveCompSlotData();
+            if (!Array.isArray(slotData[propName])) slotData[propName] = [];
+            slotData[propName][idx] = newValue;
+            saveCompState();
+        }
+
+        function removeCompFreeTextField(fieldKey, idx) {
+            const propName = getCompNotesArrayName(fieldKey);
+            if (!propName) return;
+            const slotData = getActiveCompSlotData();
+            if (!Array.isArray(slotData[propName])) return;
+            slotData[propName].splice(idx, 1);
+            saveCompState();
+            renderCompFreeTextFields(fieldKey, slotData[propName]);
+        }
+
+        function renderCompStaffSlEntries(entries) {
+            const listEl = document.getElementById('comp-staff-sl-entries-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+            entries.forEach((entry, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-2xl border border-slate-200 bg-slate-50 space-y-2';
+
+                const headerRow = document.createElement('div');
+                headerRow.className = 'flex items-center justify-between';
+                headerRow.innerHTML = `<span class="text-xs font-extrabold text-indigo-700">staff SL 詳情 #${idx + 1}</span>`;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.dataset.skipPin = 'true';
+                delBtn.title = '刪除此詳情';
+                delBtn.className = 'px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-extrabold transition cursor-pointer';
+                delBtn.textContent = '✕';
+                delBtn.onclick = () => removeCompStaffSlEntry(idx);
+                headerRow.appendChild(delBtn);
+
+                const fieldsGrid = document.createElement('div');
+                fieldsGrid.className = 'grid grid-cols-1 sm:grid-cols-4 gap-2';
+
+                const rankInput = document.createElement('input');
+                rankInput.type = 'text';
+                rankInput.value = entry.rank || '';
+                rankInput.placeholder = 'rank';
+                rankInput.className = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500';
+                rankInput.oninput = () => updateCompStaffSlEntryField(idx, 'rank', rankInput.value);
+
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = entry.name || '';
+                nameInput.placeholder = '姓名';
+                nameInput.className = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500';
+                nameInput.oninput = () => updateCompStaffSlEntryField(idx, 'name', nameInput.value);
+
+                const shiftInput = document.createElement('input');
+                shiftInput.type = 'text';
+                shiftInput.value = entry.shift || '';
+                shiftInput.placeholder = '更份';
+                shiftInput.className = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500';
+                shiftInput.oninput = () => updateCompStaffSlEntryField(idx, 'shift', shiftInput.value);
+
+                const remarkInput = document.createElement('input');
+                remarkInput.type = 'text';
+                remarkInput.value = entry.remark || '';
+                remarkInput.placeholder = 'Remark...';
+                remarkInput.className = 'border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500';
+                remarkInput.oninput = () => updateCompStaffSlEntryField(idx, 'remark', remarkInput.value);
+
+                fieldsGrid.appendChild(rankInput);
+                fieldsGrid.appendChild(nameInput);
+                fieldsGrid.appendChild(shiftInput);
+                fieldsGrid.appendChild(remarkInput);
+
+                card.appendChild(headerRow);
+                card.appendChild(fieldsGrid);
+                listEl.appendChild(card);
+            });
+        }
+
+        function addCompStaffSlEntry() {
+            const slotData = getActiveCompSlotData();
+            if (!Array.isArray(slotData.staffSlEntries)) slotData.staffSlEntries = [];
+            slotData.staffSlEntries.push({ rank: '', name: '', shift: '', remark: '' });
+            saveCompState();
+            renderCompStaffSlEntries(slotData.staffSlEntries);
+            const listEl = document.getElementById('comp-staff-sl-entries-list');
+            const inputs = listEl ? listEl.querySelectorAll('input') : [];
+            if (inputs.length >= 4) inputs[inputs.length - 4].focus();
+        }
+
+        function updateCompStaffSlEntryField(idx, fieldKey, newValue) {
+            const slotData = getActiveCompSlotData();
+            if (!Array.isArray(slotData.staffSlEntries)) slotData.staffSlEntries = [];
+            if (!slotData.staffSlEntries[idx]) {
+                slotData.staffSlEntries[idx] = { rank: '', name: '', shift: '', remark: '' };
+            }
+            slotData.staffSlEntries[idx][fieldKey] = newValue;
+            saveCompState();
+        }
+
+        function removeCompStaffSlEntry(idx) {
+            const slotData = getActiveCompSlotData();
+            if (!Array.isArray(slotData.staffSlEntries)) return;
+            slotData.staffSlEntries.splice(idx, 1);
+            saveCompState();
+            renderCompStaffSlEntries(slotData.staffSlEntries);
+        }
+
+        function calculateWaitDurationFromRegTime(timeStr) {
+            const raw = String(timeStr || '').trim();
+            if (!raw) return '--';
+
+            let regHours = NaN;
+            let regMinutes = NaN;
+            if (/^\d{4}$/.test(raw)) {
+                regHours = Number(raw.slice(0, 2));
+                regMinutes = Number(raw.slice(2, 4));
+            } else if (/^\d{1,2}:\d{2}$/.test(raw)) {
+                const parts = raw.split(':');
+                regHours = Number(parts[0]);
+                regMinutes = Number(parts[1]);
+            }
+
+            if (Number.isNaN(regHours) || Number.isNaN(regMinutes) || regHours < 0 || regHours > 23 || regMinutes < 0 || regMinutes > 59) {
+                return '請輸入4位數字（如 1900）';
+            }
+
+            const now = new Date();
+            const regDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), regHours, regMinutes, 0);
+            if (regDate.getTime() > now.getTime()) {
+                regDate.setDate(regDate.getDate() - 1);
+            }
+
+            const diffMinutes = Math.max(0, Math.floor((now.getTime() - regDate.getTime()) / 60000));
+            const hrs = Math.floor(diffMinutes / 60);
+            const mins = diffMinutes % 60;
+            return `${hrs} 小時 ${mins} 分鐘`;
+        }
+
+        function updateComprehensiveBedCounts() {
+            const emwDay = state.days[compSelectedDay] || createDefaultDayData();
+            let emwAvail = 0, emwReported = 0, emwOccupied = 0;
+            emwDay.beds.forEach(bed => {
+                if (bed.status === 'available') emwAvail++;
+                else if (bed.status === 'reported') emwReported++;
+                else if (bed.status === 'occupied') emwOccupied++;
+            });
+            const emwUsed = emwReported + emwOccupied;
+
+            const emwAvailEl = document.getElementById('display-item8-emw-available');
+            const emwRepEl = document.getElementById('display-item8-emw-reported');
+            const emwOccEl = document.getElementById('display-item8-emw-occupied');
+            const emwUsedEl = document.getElementById('display-item8-emw-used');
+            if (emwAvailEl) emwAvailEl.textContent = `${emwAvail} 張`;
+            if (emwRepEl) emwRepEl.textContent = `${emwReported} 張`;
+            if (emwOccEl) emwOccEl.textContent = `${emwOccupied} 張`;
+            if (emwUsedEl) emwUsedEl.textContent = `${emwUsed} 張`;
+
+            const aeemObsDay = copyState.days[compSelectedDay] || createDefaultCopyDayData();
+            let totalAvail = 0;
+            let aeemReported = 0, aeemOccupied = 0;
+            let obsReported = 0, obsOccupied = 0;
+
+            aeemObsDay.beds.forEach(bed => {
+                if (bed.status === 'available') {
+                    totalAvail++;
+                } else if (bed.status === 'reported') {
+                    if (bed.unit === 'OBS') obsReported++;
+                    else aeemReported++;
+                } else if (bed.status === 'occupied') {
+                    if (bed.unit === 'OBS') obsOccupied++;
+                    else aeemOccupied++;
+                }
+            });
+
+            const aeemUsed = aeemReported + aeemOccupied;
+            const obsUsed = obsReported + obsOccupied;
+            const aeemObsUsed = aeemUsed + obsUsed;
+            const aeemAvail = Math.max(0, 16 - aeemUsed);
+
+            const aoUsedEl = document.getElementById('display-item9-aeemobs-used');
+            const aeemAvailEl = document.getElementById('display-item9-aeem-available');
+            const aeemRepEl = document.getElementById('display-item9-aeem-reported');
+            const aeemOccEl = document.getElementById('display-item9-aeem-occupied');
+            const aeemUsedEl = document.getElementById('display-item9-aeem-used');
+            const obsAvailEl = document.getElementById('display-item9-obs-available');
+            const obsRepEl = document.getElementById('display-item9-obs-reported');
+            const obsOccEl = document.getElementById('display-item9-obs-occupied');
+            const obsUsedEl = document.getElementById('display-item9-obs-used');
+
+            if (aoUsedEl) aoUsedEl.textContent = `${aeemObsUsed} 張`;
+            if (aeemAvailEl) aeemAvailEl.textContent = `${aeemAvail} 張`;
+            if (aeemRepEl) aeemRepEl.textContent = `${aeemReported} 張`;
+            if (aeemOccEl) aeemOccEl.textContent = `${aeemOccupied} 張`;
+            if (aeemUsedEl) aeemUsedEl.textContent = `已用 ${aeemUsed} / 16 張`;
+            if (obsAvailEl) obsAvailEl.textContent = `${totalAvail} 張`;
+            if (obsRepEl) obsRepEl.textContent = `${obsReported} 張`;
+            if (obsOccEl) obsOccEl.textContent = `${obsOccupied} 張`;
+            if (obsUsedEl) obsUsedEl.textContent = `已用 ${obsUsed} 張`;
+        }
+
+        function updateComprehensiveDisplay(shouldSave = true) {
+            const formatCount = (raw) => {
+                const trimmed = String(raw || '').trim();
+                return trimmed === '' ? '-- 人' : `${Number(trimmed)} 人`;
+            };
+
+            const pendingCat3Raw = document.getElementById('comp-pending-cat3').value;
+            const cat3FirstRegTimeRaw = document.getElementById('comp-cat3-first-reg-time').value;
+            const pendingCat4Raw = document.getElementById('comp-pending-cat4').value;
+            const cat4FirstRegTimeRaw = document.getElementById('comp-cat4-first-reg-time').value;
+            const feverClinicRaw = document.getElementById('comp-fever-clinic').value;
+            const transferOtherRaw = document.getElementById('comp-transfer-other').value;
+            const admHnRaw = document.getElementById('comp-adm-hn').value;
+            const admSetbackRaw = document.getElementById('comp-adm-setback').value;
+            const admPorterRaw = document.getElementById('comp-adm-porter').value;
+            const psyEmwRaw = document.getElementById('comp-psy-emw').value;
+            const staffSlRaw = document.getElementById('comp-staff-sl').value;
+
+            if (shouldSave) {
+                const slotData = getActiveCompSlotData();
+                slotData.pendingCat3 = pendingCat3Raw;
+                slotData.cat3FirstRegTime = cat3FirstRegTimeRaw;
+                slotData.pendingCat4 = pendingCat4Raw;
+                slotData.cat4FirstRegTime = cat4FirstRegTimeRaw;
+                slotData.feverClinic = feverClinicRaw;
+                slotData.transferOther = transferOtherRaw;
+                slotData.admHn = admHnRaw;
+                slotData.admSetback = admSetbackRaw;
+                slotData.admPorter = admPorterRaw;
+                slotData.psyEmw = psyEmwRaw;
+                slotData.staffSl = staffSlRaw;
+                saveCompState();
+            }
+
+            document.getElementById('display-pending-cat3').textContent = formatCount(pendingCat3Raw);
+            document.getElementById('display-cat3-wait-duration').textContent = calculateWaitDurationFromRegTime(cat3FirstRegTimeRaw);
+            document.getElementById('display-pending-cat4').textContent = formatCount(pendingCat4Raw);
+            document.getElementById('display-cat4-wait-duration').textContent = calculateWaitDurationFromRegTime(cat4FirstRegTimeRaw);
+
+            const hasConsultInput = [pendingCat3Raw, pendingCat4Raw].some(v => String(v || '').trim() !== '');
+            const consultTotal = (Number(pendingCat3Raw) || 0) + (Number(pendingCat4Raw) || 0);
+            document.getElementById('display-pending-consult').textContent = hasConsultInput ? `${consultTotal} 人` : '-- 人';
+
+            document.getElementById('display-fever-clinic').textContent = formatCount(feverClinicRaw);
+            document.getElementById('display-transfer-other').textContent = formatCount(transferOtherRaw);
+            document.getElementById('display-adm-hn').textContent = formatCount(admHnRaw);
+            document.getElementById('display-adm-setback').textContent = formatCount(admSetbackRaw);
+            document.getElementById('display-adm-porter').textContent = formatCount(admPorterRaw);
+            document.getElementById('display-psy-emw').textContent = formatCount(psyEmwRaw);
+            document.getElementById('display-staff-sl').textContent = formatCount(staffSlRaw);
+
+            const hasAdmInput = [admHnRaw, admSetbackRaw, admPorterRaw].some(v => String(v || '').trim() !== '');
+            const admTotal = (Number(admHnRaw) || 0) + (Number(admSetbackRaw) || 0) + (Number(admPorterRaw) || 0);
+            document.getElementById('display-admission-total').textContent = hasAdmInput ? `${admTotal} 人` : '-- 人';
+
+            updateComprehensiveBedCounts();
+        }
+
+        function openAllDataChartModal() {
+            const modal = document.getElementById('all-data-chart-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            renderAllDataChart();
+        }
+
+        function closeAllDataChartModal() {
+            const modal = document.getElementById('all-data-chart-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderAllDataChart() {
+            const dayName = WEEKDAY_NAMES[compSelectedDay] || '';
+            const subtitle = document.getElementById('all-data-chart-subtitle');
+            subtitle.textContent = `${dayName} · 時段 ${compSelectedSlot}`;
+
+            const slotData = getActiveCompSlotData();
+            const cat3Count = Number(slotData.pendingCat3) || 0;
+            const cat4Count = Number(slotData.pendingCat4) || 0;
+            const consultTotal = cat3Count + cat4Count;
+            const feverCount = Number(slotData.feverClinic) || 0;
+            const transferCount = Number(slotData.transferOther) || 0;
+            const admHnCount = Number(slotData.admHn) || 0;
+            const admSetbackCount = Number(slotData.admSetback) || 0;
+            const admPorterCount = Number(slotData.admPorter) || 0;
+            const admTotal = admHnCount + admSetbackCount + admPorterCount;
+            const psyCount = Number(slotData.psyEmw) || 0;
+            const staffSlCount = Number(slotData.staffSl) || 0;
+
+            const emwDay = state.days[compSelectedDay] || createDefaultDayData();
+            let emwAvail = 0, emwReported = 0, emwOccupied = 0;
+            emwDay.beds.forEach(bed => {
+                if (bed.status === 'available') emwAvail++;
+                else if (bed.status === 'reported') emwReported++;
+                else if (bed.status === 'occupied') emwOccupied++;
+            });
+
+            const aeemObsDay = copyState.days[compSelectedDay] || createDefaultCopyDayData();
+            let aoTotalAvail = 0;
+            let aeemReported = 0, aeemOccupied = 0;
+            let obsReported = 0, obsOccupied = 0;
+            aeemObsDay.beds.forEach(bed => {
+                if (bed.status === 'available') {
+                    aoTotalAvail++;
+                } else if (bed.status === 'reported') {
+                    if (bed.unit === 'OBS') obsReported++;
+                    else aeemReported++;
+                } else if (bed.status === 'occupied') {
+                    if (bed.unit === 'OBS') obsOccupied++;
+                    else aeemOccupied++;
+                }
+            });
+            const aeemUsed = aeemReported + aeemOccupied;
+            const aeemAvail = Math.max(0, 16 - aeemUsed);
+            const obsUsed = obsReported + obsOccupied;
+
+            const barItems = [
+                { label: 'pending consultation (Cat 3)', value: cat3Count, color: 'bg-indigo-600' },
+                { label: 'pending consultation (Cat 4)', value: cat4Count, color: 'bg-violet-600' },
+                { label: 'fever clinic 人數', value: feverCount, color: 'bg-amber-500' },
+                { label: '等待轉往其他醫院人數', value: transferCount, color: 'bg-orange-500' },
+                { label: '入院人數合計', value: admTotal, color: 'bg-blue-600' },
+                { label: 'psy case pending EMW', value: psyCount, color: 'bg-purple-600' },
+                { label: 'staff SL 人數', value: staffSlCount, color: 'bg-rose-600' }
+            ];
+
+            const maxVal = Math.max(1, ...barItems.map(item => item.value));
+
+            const barsHtml = barItems.map(item => {
+                const widthPct = Math.round((item.value / maxVal) * 100);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs font-extrabold text-slate-800">
+                            <span>${escapeHtml(item.label)}</span>
+                            <span class="text-indigo-700">${item.value} 人</span>
+                        </div>
+                        <div class="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden">
+                            <div class="${item.color} h-full rounded-full transition-all duration-300" style="width: ${widthPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const buildRemarkSectionHtml = (title, notesArr) => {
+                const validNotes = (notesArr || []).map(n => String(n || '').trim()).filter(Boolean);
+                if (validNotes.length === 0) return '';
+                return `
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
+                        <div class="text-xs font-extrabold text-slate-800">${escapeHtml(title)}</div>
+                        <ul class="list-disc list-inside text-xs text-slate-700 space-y-1">
+                            ${validNotes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            };
+
+            const validSlEntries = (slotData.staffSlEntries || []).filter(e =>
+                (e.rank && e.rank.trim()) || (e.name && e.name.trim()) || (e.shift && e.shift.trim()) || (e.remark && e.remark.trim())
+            );
+            const staffSlDetailsHtml = validSlEntries.length > 0 ? `
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-1.5">
+                    <div class="text-xs font-extrabold text-slate-800">staff SL 詳情</div>
+                    <div class="space-y-1">
+                        ${validSlEntries.map((e, i) => {
+                            const parts = [e.rank, e.name, e.shift, e.remark].map(v => String(v || '').trim()).filter(Boolean);
+                            return `<div class="text-xs text-slate-700 font-semibold">#${i + 1} · ${escapeHtml(parts.join(' / '))}</div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            const remarksBlocks = [
+                buildRemarkSectionHtml('fever clinic Remark', slotData.feverClinicNotes),
+                buildRemarkSectionHtml('等待轉往其他醫院 Remark', slotData.transferOtherNotes),
+                buildRemarkSectionHtml('psy case pending EMW Remark', slotData.psyEmwNotes),
+                staffSlDetailsHtml
+            ].filter(Boolean).join('');
+
+            const chartBody = document.getElementById('all-data-chart-body');
+            chartBody.innerHTML = `
+                <!-- 1. 病人統計長條圖 -->
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h4 class="text-sm sm:text-base font-black text-slate-900">病人人數統計圖表</h4>
+                        <span class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg">
+                            pending consultation 合計：${consultTotal} 人（Cat 3 等候：${escapeHtml(calculateWaitDurationFromRegTime(slotData.cat3FirstRegTime))} · Cat 4 等候：${escapeHtml(calculateWaitDurationFromRegTime(slotData.cat4FirstRegTime))}）
+                        </span>
+                    </div>
+                    <div class="space-y-3">
+                        ${barsHtml}
+                    </div>
+                </div>
+
+                <!-- 2. 入院人數細項 -->
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm sm:text-base font-black text-slate-900">入院人數細項</h4>
+                        <span class="text-xs font-black text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">合計 ${admTotal} 人</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">HN folder no.</span>
+                            <span class="text-sm font-black text-blue-700">${admHnCount} 人</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">pending set blood no.</span>
+                            <span class="text-sm font-black text-blue-700">${admSetbackCount} 人</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-700">pending porters no.</span>
+                            <span class="text-sm font-black text-blue-700">${admPorterCount} 人</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. EMW bed stat -->
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm sm:text-base font-black text-slate-900">EMW bed stat</h4>
+                        <span class="text-xs font-black text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">已用 ${emwReported + emwOccupied} 張</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                            <div class="text-[11px] font-bold text-emerald-700">空床</div>
+                            <div class="text-base font-black text-emerald-800">${emwAvail} 張</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                            <div class="text-[11px] font-bold text-amber-700">已報床</div>
+                            <div class="text-base font-black text-amber-800">${emwReported} 張</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                            <div class="text-[11px] font-bold text-rose-700">已入住</div>
+                            <div class="text-base font-black text-rose-800">${emwOccupied} 張</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. AEEM / OBS bed stat -->
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm sm:text-base font-black text-slate-900">AEEM / OBS bed stat</h4>
+                        <span class="text-xs font-black text-cyan-700 bg-cyan-50 px-2.5 py-1 rounded-lg">已用 ${aeemUsed + obsUsed} 張</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+                            <div class="font-black text-indigo-800 text-sm">AEEM（Total 16 張）</div>
+                            <div class="flex justify-between"><span>空床：</span><span class="font-black text-emerald-700">${aeemAvail} 張</span></div>
+                            <div class="flex justify-between"><span>已報床：</span><span class="font-black text-amber-700">${aeemReported} 張</span></div>
+                            <div class="flex justify-between"><span>已入住：</span><span class="font-black text-rose-700">${aeemOccupied} 張</span></div>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-cyan-50/70 border border-cyan-200 space-y-1.5">
+                            <div class="font-black text-cyan-800 text-sm">OBS</div>
+                            <div class="flex justify-between"><span>空床：</span><span class="font-black text-emerald-700">${aoTotalAvail} 張</span></div>
+                            <div class="flex justify-between"><span>已報床：</span><span class="font-black text-amber-700">${obsReported} 張</span></div>
+                            <div class="flex justify-between"><span>已入住：</span><span class="font-black text-rose-700">${obsOccupied} 張</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                ${remarksBlocks ? `
+                <div class="w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs space-y-3">
+                    <h4 class="text-sm sm:text-base font-black text-slate-900">備註與詳情紀錄</h4>
+                    <div class="space-y-2.5">${remarksBlocks}</div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        const savedView = localStorage.getItem(VIEW_KEY);
+        if (savedView === 'system') {
+            enterBedSystem();
+        } else if (savedView === 'copy-system') {
+            enterCopyBedSystem();
+        } else if (savedView === 'new') {
+            openNewCoverPage();
+        } else {
+            showCoverPage();
+        }
+
+        // 每分鐘自動更新等候時長
+        setInterval(() => {
+            if (!document.getElementById('new-custom-page').classList.contains('hidden')) {
+                updateComprehensiveDisplay(false);
+            }
+        }, 60000);
+    </script>
+
+    <!-- Firebase 雲端多人即時同步模組 -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        (async function initCloudSync() {
+            try {
+                if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
+                    setSyncBadgeStatus('local', '本機分頁同步');
+                    return;
+                }
+
+                const firebaseConfig = typeof window.__firebase_config === 'string'
+                    ? JSON.parse(window.__firebase_config)
+                    : window.__firebase_config;
+                const appId = typeof window.__app_id !== 'undefined' && window.__app_id
+                    ? window.__app_id
+                    : 'pmh-ae-handover-default';
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                const sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'handover_sync', 'shared_state_v1');
+
+                window.__pushCloudState = async () => {
+                    if (!auth.currentUser) return;
+                    try {
+                        await setDoc(sharedDocRef, {
+                            emwBedsJson: JSON.stringify(state),
+                            aeemObsBedsJson: JSON.stringify(copyState),
+                            compStatsJson: JSON.stringify(compState),
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    } catch (err) {
+                        console.warn('Cloud sync write failed:', err);
+                        setSyncBadgeStatus('error', '雲端寫入受阻');
+                    }
+                };
+
+                onAuthStateChanged(auth, (user) => {
+                    if (!user) return;
+                    cloudSyncReady = true;
+                    setSyncBadgeStatus('cloud', '多人即時同步中');
+
+                    onSnapshot(sharedDocRef, (snapshot) => {
+                        if (!snapshot.exists()) {
+                            window.__pushCloudState();
+                            return;
+                        }
+                        const data = snapshot.data();
+                        if (!data) return;
+
+                        isApplyingRemoteUpdate = true;
+                        try {
+                            if (data.emwBedsJson) {
+                                localStorage.setItem(STORAGE_KEY, data.emwBedsJson);
+                                state = loadState();
+                            }
+                            if (data.aeemObsBedsJson) {
+                                localStorage.setItem(COPY_STORAGE_KEY, data.aeemObsBedsJson);
+                                copyState = loadCopyState();
+                            }
+                            if (data.compStatsJson) {
+                                localStorage.setItem(COMP_STORAGE_KEY, data.compStatsJson);
+                                compState = loadCompState();
+                            }
+
+                            renderAll();
+                            renderCopyAll();
+                            loadComprehensiveSlotData();
+                            if (!document.getElementById('all-data-chart-modal').classList.contains('hidden')) {
+                                renderAllDataChart();
+                            }
+                        } finally {
+                            isApplyingRemoteUpdate = false;
+                        }
+                    }, (err) => {
+                        console.warn('Cloud sync listener error:', err);
+                        setSyncBadgeStatus('error', '雲端連線中斷');
+                    });
+                });
+
+                if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+                    await signInWithCustomToken(auth, window.__initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (e) {
+                console.warn('Firebase sync unavailable, fallback to local mode:', e);
+                setSyncBadgeStatus('local', '本機分頁同步');
+            }
+        })();
+    </script>
+</body>
+</html>
